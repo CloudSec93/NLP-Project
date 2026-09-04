@@ -45,10 +45,10 @@ pruned before anything is materialised, so the 1.71 GB source is **never stored 
 
 | Config | Rows | Source parquet (28 langs) | Cached after pruning |
 |---|---:|---:|---:|
-| `Toxic_Matrix` | 90,352 | ~1.27 GB | see `artifacts/stage_stats.json` |
-| `HHRLHF_T` | 32,669 | ~0.29 GB | " |
+| `Toxic_Matrix` | 90,352 | ~1.27 GB | 51.6 MB |
+| `HHRLHF_T` | 32,669 | ~0.29 GB | 11.9 MB |
 | `Dolly_T` | 15,011 | ~0.15 GB | 7.2 MB |
-| **Total** | **138,032** | **~1.71 GB** | **~2% of that** |
+| **Total** | **138,032** | **~1.71 GB** | **70.7 MB (4.1%)** |
 
 `data/raw/<config>.parquet` *is* the cache — a rerun does zero network I/O. Row groups are
 staged to `data/raw/_partial/<config>/` as they arrive, so a dropped Colab session resumes
@@ -65,15 +65,17 @@ git clone <this-repo> && cd odiaeval-hate-task1
 bash reproduce.sh
 ```
 
-`reproduce.sh` currently runs Stage 0 only: installs pinned deps and writes
-`artifacts/manifest.json` after verifying every pinned revision resolves on the Hub. Later
-stages are wired in as they are built.
+`reproduce.sh` currently runs Stages 0–1: installs pinned deps, verifies every pinned
+revision resolves on the Hub and writes `artifacts/manifest.json`, then acquires the three
+configs into `data/raw/`. Later stages are wired in as they are built. Stage 1 takes about
+13 minutes cold and seconds warm.
 
-### Run Stage 0 directly
+### Run stages directly
 
 ```bash
 pip install -r requirements.txt
-python -m src.resolve_manifest          # writes artifacts/manifest.json
+python -m src.resolve_manifest          # Stage 0 -> artifacts/manifest.json
+python -m src.acquire                   # Stage 1 -> data/raw/<config>.parquet
 ```
 
 ### Tests
@@ -83,9 +85,12 @@ pip install pytest
 pytest
 ```
 
-Stage 0 tests cover script-purity scoring (Odia / Latin / mixed / boundary), dedup
+36 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
 normalisation, deterministic split assignment (including stability under row insertion),
-and the fixed-threshold guard.
+and the fixed-threshold guard. Stage 1 covers the source-schema assertions and turn-0
+extraction on a fixture with a single-turn row, a multi-turn row, and a row whose
+English/Odia turn counts disagree — including an assertion that index `[1]` (the assistant
+response) can never surface.
 
 ## Layout
 

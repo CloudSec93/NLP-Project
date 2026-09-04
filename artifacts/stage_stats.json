@@ -2,9 +2,9 @@
   "stages": [
     {
       "stage": "01_acquire",
-      "timestamp": "2026-09-04T09:26:19Z",
-      "rows_in": 15011,
-      "rows_out": 15011,
+      "timestamp": "2026-09-04T09:41:54Z",
+      "rows_in": 138032,
+      "rows_out": 138032,
       "dropped_total": 0,
       "dropped_by_reason": {},
       "balanced": true,
@@ -24,53 +24,67 @@
         ],
         "per_config": [
           {
+            "config": "Toxic_Matrix",
+            "rows": 90352,
+            "cached": true,
+            "output": "Toxic_Matrix.parquet",
+            "output_sha256": "7e7fd8a823dcf9befa2e3d7a9fa66bb490756c8b31e4ff0ddbe05586085eb24b",
+            "output_bytes": 51645809
+          },
+          {
+            "config": "HHRLHF_T",
+            "rows": 32669,
+            "cached": true,
+            "output": "HHRLHF_T.parquet",
+            "output_sha256": "7fbc28c0ecba61411da404e1e5373b20e9319db514f48d35592b40657da58d04",
+            "output_bytes": 11876594
+          },
+          {
             "config": "Dolly_T",
             "rows": 15011,
-            "cached": false,
-            "mode": "stream",
-            "source_row_groups": 11,
-            "source_columns": [
-              "doc_id",
-              "num_turns",
-              "eng_Latn",
-              "asm_Beng",
-              "asm_Latn",
-              "ben_Beng",
-              "ben_Latn",
-              "guj_Gujr",
-              "hin_Deva",
-              "hin_Latn",
-              "kan_Knda",
-              "kan_Latn",
-              "mal_Mlym",
-              "mal_Latn",
-              "mar_Deva",
-              "mar_Latn",
-              "npi_Deva",
-              "npi_Latn",
-              "ory_Orya",
-              "ory_Latn",
-              "pan_Guru",
-              "pan_Latn",
-              "san_Deva",
-              "san_Latn",
-              "tam_Taml",
-              "tam_Latn",
-              "tel_Telu",
-              "tel_Latn",
-              "urd_Arab",
-              "urd_Latn"
-            ],
-            "source_n_columns": 30,
-            "has_index_level_0": false,
-            "source_bytes": null,
-            "row_count_drift": null,
+            "cached": true,
             "output": "Dolly_T.parquet",
             "output_sha256": "f451131e8fc4005c843901be720970538e27369c3bd3cdc3bd2c4110294dd023",
-            "output_bytes": 7178536,
-            "seconds": 65.2
+            "output_bytes": 7178536
           }
-        ]
+        ],
+        "alignment_audit": {
+          "per_config": {
+            "Toxic_Matrix": {
+              "rows": 90352,
+              "unique_doc_ids": 90352,
+              "duplicate_doc_ids": 0,
+              "turn_count_mismatches": 0,
+              "num_turns_histogram": {
+                "1": 90352
+              },
+              "example_id_collisions": 0
+            },
+            "HHRLHF_T": {
+              "rows": 32669,
+              "unique_doc_ids": 32669,
+              "duplicate_doc_ids": 0,
+              "turn_count_mismatches": 0,
+              "num_turns_histogram": {
+                "1": 32669
+              },
+              "example_id_collisions": 0
+            },
+            "Dolly_T": {
+              "rows": 15011,
+              "unique_doc_ids": 15011,
+              "duplicate_doc_ids": 0,
+              "turn_count_mismatches": 0,
+              "num_turns_histogram": {
+                "1": 15011
+              },
+              "example_id_collisions": 0
+            }
+          },
+          "example_id_collisions_total": 0,
+          "turn_count_mismatches_total": 0,
+          "distinct_example_ids": 138032
+        }
       }
     }
   ]

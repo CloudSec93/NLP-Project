@@ -34,9 +34,10 @@ from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from src._common import Paths, append_stage_stats, file_sha256, load_config
+from src._common import Paths, append_stage_stats, example_id, file_sha256, load_config
 
 STAGE = "01_acquire"
 _HF = "https://huggingface.co"
@@ -299,6 +300,96 @@ def acquire_config(cfg: dict, paths: Paths, config: str, *, mode: str, force: bo
 
 
 # --------------------------------------------------------------------------- #
+# alignment audit - validates the assumptions Stage 2 is about to rely on
+# --------------------------------------------------------------------------- #
+def audit_alignment(paths: Paths, configs: list[str]) -> dict:
+    """Check the structural assumptions before Stage 2 depends on them.
+
+    Uses pyarrow compute over turn-list *lengths* so the prompt text is never
+    materialised - peak memory stays at one row group.
+
+    Checks:
+      * ``doc_id`` unique within each config, and ``example_id`` unique globally
+        (Stage 2 asserts this; if it ever fails the id scheme needs a fallback);
+      * ``len(eng_Latn) == len(ory_Orya)`` per row - a mismatch breaks the
+        alignment assumption and the row must be dropped and counted, not patched;
+      * the observed ``num_turns`` distribution.
+    """
+    seen_eids: dict[str, str] = {}
+    per_config: dict[str, dict] = {}
+    total_mismatch = 0
+    total_collisions = 0
+
+    for config in configs:
+        pf = pq.ParquetFile(paths.raw / f"{config}.parquet")
+        doc_ids: list[str] = []
+        turn_hist: dict[int, int] = {}
+        mismatches = 0
+
+        for i in range(pf.metadata.num_row_groups):
+            t = pf.read_row_group(i, columns=["doc_id", "num_turns", "eng_Latn", "ory_Orya"])
+            doc_ids.extend(t.column("doc_id").to_pylist())
+            n_eng = pc.list_value_length(t.column("eng_Latn").combine_chunks())
+            n_ory = pc.list_value_length(t.column("ory_Orya").combine_chunks())
+            mismatches += pc.sum(pc.not_equal(n_eng, n_ory)).as_py() or 0
+            for v in t.column("num_turns").to_pylist():
+                k = int(v) if v is not None else -1
+                turn_hist[k] = turn_hist.get(k, 0) + 1
+
+        dup_doc_ids = len(doc_ids) - len(set(doc_ids))
+        collisions = 0
+        for d in doc_ids:
+            eid = example_id(config, d)
+            prior = seen_eids.get(eid)
+            if prior is not None:
+                collisions += 1
+                print(
+                    f"  COLLISION: example_id {eid} produced by both "
+                    f"{prior} and {config}|{d}",
+                    file=sys.stderr,
+                )
+            seen_eids[eid] = f"{config}|{d}"
+
+        total_mismatch += mismatches
+        total_collisions += collisions
+        per_config[config] = {
+            "rows": len(doc_ids),
+            "unique_doc_ids": len(set(doc_ids)),
+            "duplicate_doc_ids": dup_doc_ids,
+            "turn_count_mismatches": mismatches,
+            "num_turns_histogram": {str(k): v for k, v in sorted(turn_hist.items())},
+            "example_id_collisions": collisions,
+        }
+
+    print()
+    print("=" * 78)
+    print("ALIGNMENT AUDIT (assumptions Stage 2 relies on)")
+    print("-" * 78)
+    print(f"{'config':<16}{'rows':>9}{'dup doc_id':>12}{'turn mismatch':>15}{'num_turns':>18}")
+    for config, a in per_config.items():
+        hist = " ".join(f"{k}:{v:,}" for k, v in a["num_turns_histogram"].items())
+        print(
+            f"{config:<16}{a['rows']:>9,}{a['duplicate_doc_ids']:>12,}"
+            f"{a['turn_count_mismatches']:>15,}{hist:>18}"
+        )
+    print("-" * 78)
+    print(
+        f"example_id unique across corpus: {len(seen_eids):,} ids for "
+        f"{sum(a['rows'] for a in per_config.values()):,} rows "
+        f"({total_collisions} collisions)"
+    )
+    print(f"turn-count mismatches (eng vs ory), all configs: {total_mismatch}")
+    print("=" * 78)
+
+    return {
+        "per_config": per_config,
+        "example_id_collisions_total": total_collisions,
+        "turn_count_mismatches_total": total_mismatch,
+        "distinct_example_ids": len(seen_eids),
+    }
+
+
+# --------------------------------------------------------------------------- #
 # reporting
 # --------------------------------------------------------------------------- #
 def turn_prompt(cell: Any, idx: int) -> str:
@@ -375,13 +466,20 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{'TOTAL':<16}{total:>10,}{'':>10}{'':>11}{cached_mb:>11.1f}")
     print("=" * 78)
 
+    audit = audit_alignment(paths, wanted)
+
     append_stage_stats(
         paths.artifacts,
         STAGE,
         rows_in=total,
         rows_out=total,
         dropped_by_reason={},
-        extra={"mode": mode, "hub_configs": available, "per_config": per_config},
+        extra={
+            "mode": mode,
+            "hub_configs": available,
+            "per_config": per_config,
+            "alignment_audit": audit,
+        },
     )
 
     for c in wanted:
