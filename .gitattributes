@@ -1,0 +1,8 @@
+# Force LF for all text so config.yaml / source hashes are identical on every
+# platform (reproducibility — spec §8). Binary docs are left untouched.
+* text=auto eol=lf
+
+*.docx binary
+*.pptx binary
+*.parquet binary
+*.ipynb -text
