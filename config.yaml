@@ -80,6 +80,16 @@ extract:
   #   numerator   = those letters whose codepoint is in U+0B00..U+0B7F
   #   non-letters (digits, punctuation, whitespace, symbols) excluded from both
   #   empty / no-letter strings -> purity 0.0
+  #
+  # Gate order matters: the FIRST gate a row fails is its recorded primary reason,
+  # so stage_stats can account for every row exactly once. Purity on an empty
+  # string is meaningless, hence shape -> non-empty -> length -> purity.
+  gate_order: ["turn_shape_invalid", "empty_after_strip", "length_out_of_bounds",
+               "low_ory_script_purity"]
+  # If any single gate drops more than this share of a config, stop and report
+  # rather than writing output - the gate or its premise is probably wrong.
+  max_gate_drop_pct: 2.0
+  reject_samples_per_reason: 10
 
 # --- Stage 4: thresholds (FIXED by assignment — see header) ------------------
 thresholds:

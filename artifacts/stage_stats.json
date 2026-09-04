@@ -86,6 +86,85 @@
           "distinct_example_ids": 138032
         }
       }
+    },
+    {
+      "stage": "02_extract",
+      "timestamp": "2026-09-04T17:45:58Z",
+      "rows_in": 138032,
+      "rows_out": 137954,
+      "dropped_total": 78,
+      "dropped_by_reason": {
+        "length_out_of_bounds": 60,
+        "low_ory_script_purity": 18
+      },
+      "balanced": true,
+      "extra": {
+        "per_config": [
+          {
+            "config": "Toxic_Matrix",
+            "rows_in": 90352,
+            "rows_out": 90308,
+            "drop_counts": {
+              "length_out_of_bounds": 33,
+              "low_ory_script_purity": 11
+            },
+            "cofailure_matrix": {
+              "length_out_of_bounds": 33,
+              "low_ory_script_purity": 11
+            },
+            "length_drop_sides": {
+              "eng_too_long": 20,
+              "ory_too_long": 7,
+              "eng_too_long+ory_too_long": 6
+            }
+          },
+          {
+            "config": "HHRLHF_T",
+            "rows_in": 32669,
+            "rows_out": 32651,
+            "drop_counts": {
+              "length_out_of_bounds": 16,
+              "low_ory_script_purity": 2
+            },
+            "cofailure_matrix": {
+              "length_out_of_bounds": 16,
+              "low_ory_script_purity": 2
+            },
+            "length_drop_sides": {
+              "eng_too_long+ory_too_long": 14,
+              "ory_too_long": 2
+            }
+          },
+          {
+            "config": "Dolly_T",
+            "rows_in": 15011,
+            "rows_out": 14995,
+            "drop_counts": {
+              "length_out_of_bounds": 11,
+              "low_ory_script_purity": 5
+            },
+            "cofailure_matrix": {
+              "length_out_of_bounds": 11,
+              "low_ory_script_purity": 5
+            },
+            "length_drop_sides": {
+              "eng_too_long+ory_too_long": 7,
+              "eng_too_long": 3,
+              "ory_too_long": 1
+            }
+          }
+        ],
+        "length_drop_sides": {
+          "eng_too_long": 23,
+          "ory_too_long": 10,
+          "eng_too_long+ory_too_long": 27
+        },
+        "gate_thresholds_breached": [],
+        "allow_high_drop": false,
+        "output_pairs_sha256": "63a8678482ac076a9ee1e613c7c7a4593fb3ba60af2c13b578ab054f70c0b2a7",
+        "output_rejects_sha256": "7fbc459686de4231d790b66a8cea2d6734a4bae91e5a519816e53d555a061fd3",
+        "distinct_example_ids": 137954
+      }
     }
   ]
 }

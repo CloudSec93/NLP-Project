@@ -18,7 +18,7 @@ depends on is **`PROMPT.md` §7**.
 |---|---|---|
 | 0 — scaffold + pinned-SHA manifest | `src/resolve_manifest.py` | **done** |
 | 1 — acquire (column-pruned parquet) | `src/acquire.py` | **done** |
-| 2 — extract turn-0 prompt pairs | `src/extract.py` | not started |
+| 2 — extract turn-0 prompt pairs | `src/extract.py` | **done** |
 | 3 — teacher inference (`p(hate)`) | `src/label.py` | not started |
 | 4 — threshold + filter (0.90 / 0.05) | `src/filter.py` | not started |
 | 5 — exact + near-duplicate dedup | `src/dedup.py` | not started |
@@ -65,10 +65,11 @@ git clone <this-repo> && cd odiaeval-hate-task1
 bash reproduce.sh
 ```
 
-`reproduce.sh` currently runs Stages 0–1: installs pinned deps, verifies every pinned
+`reproduce.sh` currently runs Stages 0–2: installs pinned deps, verifies every pinned
 revision resolves on the Hub and writes `artifacts/manifest.json`, then acquires the three
-configs into `data/raw/`. Later stages are wired in as they are built. Stage 1 takes about
-13 minutes cold and seconds warm.
+configs into `data/raw/`, then extracts the turn-0 prompt pairs. Later stages are wired in
+as they are built. Stage 1 takes about 13 minutes cold and seconds warm; Stage 2 about a
+minute.
 
 ### Run stages directly
 
@@ -76,7 +77,13 @@ configs into `data/raw/`. Later stages are wired in as they are built. Stage 1 t
 pip install -r requirements.txt
 python -m src.resolve_manifest          # Stage 0 -> artifacts/manifest.json
 python -m src.acquire                   # Stage 1 -> data/raw/<config>.parquet
+python -m src.extract                   # Stage 2 -> data/interim/pairs.parquet
 ```
+
+Stage 2 refuses to write output if any single quality gate drops more than
+`extract.max_gate_drop_pct` (2%) of a config — that would mean the gate or its premise is
+wrong. Pass `--allow-high-drop` to proceed deliberately after looking at the sampled
+rejects.
 
 ### Tests
 
@@ -85,12 +92,14 @@ pip install pytest
 pytest
 ```
 
-36 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
+53 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
 normalisation, deterministic split assignment (including stability under row insertion),
 and the fixed-threshold guard. Stage 1 covers the source-schema assertions and turn-0
 extraction on a fixture with a single-turn row, a multi-turn row, and a row whose
 English/Odia turn counts disagree — including an assertion that index `[1]` (the assistant
-response) can never surface.
+response) can never surface. Stage 2 covers the gates, their fixed ordering (first failure
+is the recorded reason, so every row is counted exactly once), NFC-before-gating, and the
+inclusive length and purity boundaries.
 
 ## Layout
 

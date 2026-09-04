@@ -21,10 +21,10 @@ python -m src.resolve_manifest
 echo "==> [1/7] acquire IndicAlign (column-pruned, cached to data/raw/)"
 python -m src.acquire
 
+echo "==> [2/7] extract turn-0 Odia/English prompt pairs"
+python -m src.extract
+
 # --- stages below are built one at a time; uncomment as they land -------------
-# echo "==> [2/7] extract turn-0 Odia/English prompt pairs"
-# python -m src.extract
-#
 # echo "==> [3/7] teacher inference (p(hate) for every English prompt)"
 # python -m src.label
 #
@@ -41,4 +41,4 @@ python -m src.acquire
 # python -m src.report
 
 echo
-echo "Stages 0-1 complete. See artifacts/stage_stats.json."
+echo "Stages 0-2 complete. See artifacts/stage_stats.json."
