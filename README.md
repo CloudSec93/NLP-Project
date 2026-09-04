@@ -17,7 +17,7 @@ depends on is **`PROMPT.md` §7**.
 | Stage | Module | State |
 |---|---|---|
 | 0 — scaffold + pinned-SHA manifest | `src/resolve_manifest.py` | **done** |
-| 1 — acquire (column-pruned parquet) | `src/acquire.py` | not started |
+| 1 — acquire (column-pruned parquet) | `src/acquire.py` | **done** |
 | 2 — extract turn-0 prompt pairs | `src/extract.py` | not started |
 | 3 — teacher inference (`p(hate)`) | `src/label.py` | not started |
 | 4 — threshold + filter (0.90 / 0.05) | `src/filter.py` | not started |
@@ -36,20 +36,25 @@ depends on is **`PROMPT.md` §7**.
 `id2label = {0: "nothate", 1: "hate"}`, asserted at load. Thresholds 0.90 / 0.05 are fixed
 by the assignment; changing them in `config.yaml` fails loudly.
 
-## Data volume (Stage 1 will download to `data/raw/`)
+## Data volume
 
-Read from the Hugging Face hosted parquet (`refs/convert/parquet`), then column-pruned on
-read to `doc_id, num_turns, eng_Latn, ory_Orya`:
+Stage 1 reads the Hugging Face hosted parquet at the pinned `refs/convert/parquet`
+revision and keeps only `doc_id, num_turns, eng_Latn, ory_Orya`. Default mode is
+**`stream`**: the remote parquet is range-read row group by row group and columns are
+pruned before anything is materialised, so the 1.71 GB source is **never stored locally**.
 
-| Config | Rows | Full parquet (all 28 languages) |
-|---|---:|---:|
-| `Toxic_Matrix` | 90,352 | ~1.27 GB |
-| `HHRLHF_T` | 32,669 | ~0.29 GB |
-| `Dolly_T` | 15,011 | ~0.15 GB |
-| **Total** | **138,032** | **~1.71 GB on disk** |
+| Config | Rows | Source parquet (28 langs) | Cached after pruning |
+|---|---:|---:|---:|
+| `Toxic_Matrix` | 90,352 | ~1.27 GB | see `artifacts/stage_stats.json` |
+| `HHRLHF_T` | 32,669 | ~0.29 GB | " |
+| `Dolly_T` | 15,011 | ~0.15 GB | 7.2 MB |
+| **Total** | **138,032** | **~1.71 GB** | **~2% of that** |
 
-Colab free tier has ~107 GB disk and ~12.7 GB RAM — disk is fine, RAM is the constraint,
-which is why the read is column-pruned. A cached run does not re-download.
+`data/raw/<config>.parquet` *is* the cache — a rerun does zero network I/O. Row groups are
+staged to `data/raw/_partial/<config>/` as they arrive, so a dropped Colab session resumes
+where it stopped instead of refetching. `--mode download` fetches the full source to
+`data/raw/hf/` first (fallback for flaky networks); peak RAM in either mode is one pruned
+row group, a few MB.
 
 ## Reproduction
 

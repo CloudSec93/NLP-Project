@@ -18,10 +18,10 @@ echo "==> [0/7] environment + pinned-SHA manifest"
 python -m pip install -q -r requirements.txt
 python -m src.resolve_manifest
 
+echo "==> [1/7] acquire IndicAlign (column-pruned, cached to data/raw/)"
+python -m src.acquire
+
 # --- stages below are built one at a time; uncomment as they land -------------
-# echo "==> [1/7] acquire IndicAlign (column-pruned, cached)"
-# python -m src.acquire
-#
 # echo "==> [2/7] extract turn-0 Odia/English prompt pairs"
 # python -m src.extract
 #
@@ -41,4 +41,4 @@ python -m src.resolve_manifest
 # python -m src.report
 
 echo
-echo "Stage 0 scaffold complete. See artifacts/manifest.json."
+echo "Stages 0-1 complete. See artifacts/stage_stats.json."

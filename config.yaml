@@ -49,6 +49,23 @@ teacher:
                                  # thresholding so GPU fp non-determinism cannot
                                  # flip boundary rows between runs (see data card)
 
+# --- Stage 1: acquisition ----------------------------------------------------
+acquire:
+  # "stream"   -> HTTP range-read the hosted parquet and keep ONLY the pruned
+  #               columns. Transfers ~7% of the bytes and never stores the
+  #               1.71 GB source locally. Default.
+  # "download" -> fetch the full parquet to data/raw/hf/ first, then prune.
+  #               Fallback for flaky networks / offline reruns.
+  mode: "stream"
+  parquet_path_template: "{config}/train/0000.parquet"
+  http_timeout_s: 120
+  max_retries: 5
+  retry_backoff_s: 3.0
+  # pinned so the cached parquet is byte-identical across runs
+  output_compression: "zstd"
+  output_compression_level: 3
+  output_row_group_size: 2000
+
 # --- Stage 2: extraction / quality gates (spec §4⑤) ---------------------------
 extract:
   turn_index: 0                  # turn-0 user prompt only; index [1] never enters

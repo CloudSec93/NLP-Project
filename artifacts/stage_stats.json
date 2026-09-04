@@ -1,3 +1,77 @@
 {
-  "stages": []
+  "stages": [
+    {
+      "stage": "01_acquire",
+      "timestamp": "2026-09-04T09:26:19Z",
+      "rows_in": 15011,
+      "rows_out": 15011,
+      "dropped_total": 0,
+      "dropped_by_reason": {},
+      "balanced": true,
+      "extra": {
+        "mode": "stream",
+        "hub_configs": [
+          "Anudesh",
+          "Dolly_T",
+          "HHRLHF_T",
+          "Indic_ShareLlama",
+          "IndoWordNet",
+          "OpenAssistant_T",
+          "Toxic_Matrix",
+          "WikiHow",
+          "Wiki_Chat",
+          "Wiki_Conv"
+        ],
+        "per_config": [
+          {
+            "config": "Dolly_T",
+            "rows": 15011,
+            "cached": false,
+            "mode": "stream",
+            "source_row_groups": 11,
+            "source_columns": [
+              "doc_id",
+              "num_turns",
+              "eng_Latn",
+              "asm_Beng",
+              "asm_Latn",
+              "ben_Beng",
+              "ben_Latn",
+              "guj_Gujr",
+              "hin_Deva",
+              "hin_Latn",
+              "kan_Knda",
+              "kan_Latn",
+              "mal_Mlym",
+              "mal_Latn",
+              "mar_Deva",
+              "mar_Latn",
+              "npi_Deva",
+              "npi_Latn",
+              "ory_Orya",
+              "ory_Latn",
+              "pan_Guru",
+              "pan_Latn",
+              "san_Deva",
+              "san_Latn",
+              "tam_Taml",
+              "tam_Latn",
+              "tel_Telu",
+              "tel_Latn",
+              "urd_Arab",
+              "urd_Latn"
+            ],
+            "source_n_columns": 30,
+            "has_index_level_0": false,
+            "source_bytes": null,
+            "row_count_drift": null,
+            "output": "Dolly_T.parquet",
+            "output_sha256": "f451131e8fc4005c843901be720970538e27369c3bd3cdc3bd2c4110294dd023",
+            "output_bytes": 7178536,
+            "seconds": 65.2
+          }
+        ]
+      }
+    }
+  ]
 }
