@@ -1,0 +1,38 @@
+{
+  "build_timestamp_utc": "2026-09-04T09:05:34Z",
+  "git_commit": null,
+  "config_sha256": "765f42e42caaa6ec499c5a93f68b998ca885747d7a468afe50f8ffefba51ab49",
+  "seed": 42,
+  "pinned_artefacts": {
+    "dataset": {
+      "repo_id": "ai4bharat/indic-align",
+      "revision": "032b6a9070e7f85f1a38e0506419f4590a20455a",
+      "kind": "datasets",
+      "verified_on_hub": true
+    },
+    "dataset_parquet_convert": {
+      "repo_id": "ai4bharat/indic-align",
+      "revision": "40d2d14e81a45934c111a80ffe61429606513355",
+      "kind": "datasets",
+      "verified_on_hub": true
+    },
+    "teacher": {
+      "repo_id": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "revision": "391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6",
+      "kind": "models",
+      "verified_on_hub": true
+    }
+  },
+  "dataset_configs": [
+    "Toxic_Matrix",
+    "HHRLHF_T",
+    "Dolly_T"
+  ],
+  "expected_rows": {
+    "Toxic_Matrix": 90352,
+    "HHRLHF_T": 32669,
+    "Dolly_T": 15011
+  },
+  "release_files": {},
+  "stage_completed": "0-scaffold"
+}
