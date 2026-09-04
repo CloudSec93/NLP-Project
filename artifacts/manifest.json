@@ -1,6 +1,6 @@
 {
-  "build_timestamp_utc": "2026-09-04T09:05:53Z",
-  "git_commit": "f6efce423e3f474a3767195b4ab4f79a11e40f60",
+  "build_timestamp_utc": "2026-09-04T09:06:20Z",
+  "git_commit": "a2eec79b99cd9f44e236aff47d2848a81fa44323",
   "config_sha256": "765f42e42caaa6ec499c5a93f68b998ca885747d7a468afe50f8ffefba51ab49",
   "seed": 42,
   "pinned_artefacts": {
