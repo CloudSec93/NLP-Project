@@ -24,10 +24,10 @@ python -m src.acquire
 echo "==> [2/7] extract turn-0 Odia/English prompt pairs"
 python -m src.extract
 
+echo "==> [3/7] teacher inference (canary, then p(hate) for every English prompt)"
+python -m src.label --hatecheck
+
 # --- stages below are built one at a time; uncomment as they land -------------
-# echo "==> [3/7] teacher inference (p(hate) for every English prompt)"
-# python -m src.label
-#
 # echo "==> [4/7] threshold + filter (0.90 / 0.05)"
 # python -m src.filter
 #
@@ -41,4 +41,4 @@ python -m src.extract
 # python -m src.report
 
 echo
-echo "Stages 0-2 complete. See artifacts/stage_stats.json."
+echo "Stages 0-3 complete. See artifacts/stage_stats.json."

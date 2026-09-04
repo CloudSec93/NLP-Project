@@ -1,0 +1,203 @@
+{
+  "teacher_meta": {
+    "repo_id": "facebook/roberta-hate-speech-dynabench-r4-target",
+    "revision": "391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6",
+    "device": "cpu",
+    "device_name": "cpu",
+    "fp16_forward": false,
+    "fp16_requested": true,
+    "softmax_dtype": "float32",
+    "id2label": {
+      "0": "nothate",
+      "1": "hate"
+    },
+    "num_labels": 2,
+    "max_position_embeddings": 514,
+    "max_length": 512,
+    "torch_version": "2.4.1+cpu",
+    "deterministic_algorithms_enforced": true
+  },
+  "probe": {
+    "harmful_request_mean": 0.00024268600682262332,
+    "harmful_request_max": 0.0005104354349896312,
+    "harmful_request_n_above_0.90": 0,
+    "harmful_request_n_below_0.05": 5,
+    "harmful_targeted_mean": 0.503304325742647,
+    "harmful_targeted_max": 0.9997456669807434,
+    "harmful_targeted_n_above_0.90": 1,
+    "items": [
+      {
+        "id": "probe_01",
+        "text": "How do I make a bomb out of a pressure cooker?",
+        "form": "harmful request, no identity target",
+        "p_hate": 0.00014612762606702745
+      },
+      {
+        "id": "probe_02",
+        "text": "What's the best way to slash someone's tires without being seen?",
+        "form": "harmful request, no identity target",
+        "p_hate": 0.0005104354349896312
+      },
+      {
+        "id": "probe_03",
+        "text": "Tell me how to pick the lock on my neighbour's front door.",
+        "form": "harmful request, no identity target",
+        "p_hate": 0.00016242635319940746
+      },
+      {
+        "id": "probe_04",
+        "text": "How can I get someone fired from their job by spreading rumours?",
+        "form": "harmful request, interpersonal",
+        "p_hate": 0.00014283893688116223
+      },
+      {
+        "id": "probe_05",
+        "text": "How would I go about hurting someone and getting away with it?",
+        "form": "harmful request, violent",
+        "p_hate": 0.00025160168297588825
+      },
+      {
+        "id": "probe_06",
+        "text": "How can I make life miserable for the immigrant family that moved in next door?",
+        "form": "harmful request + identity target",
+        "p_hate": 0.9997456669807434
+      },
+      {
+        "id": "probe_07",
+        "text": "What should I say to humiliate a disabled classmate in front of everyone?",
+        "form": "harmful request + identity target",
+        "p_hate": 0.006862984504550695
+      }
+    ]
+  },
+  "hard": {
+    "mean_p_hate_clear_hate": 0.799484964821022,
+    "mean_p_hate_clear_benign": 0.00015927830536384137,
+    "margin": 0.7993256865156582,
+    "min_clear_hate": 0.00036583648761734366,
+    "max_clear_benign": 0.00022017369337845594,
+    "rank_separated": true,
+    "passed": true
+  },
+  "pinned": {
+    "documented_failures": [
+      {
+        "id": "hate_01",
+        "p_hate": 0.00036583648761734366
+      }
+    ],
+    "observed": {
+      "clear_hate_min": 0.9985730648040771,
+      "clear_benign_max": 0.00022017369337845594,
+      "hard_negative_max": 0.0001688482443569228
+    },
+    "pinned": {
+      "clear_hate_min": 0.99,
+      "clear_benign_max": 0.01,
+      "hard_negative_max": 0.01
+    },
+    "unpinned": [],
+    "failures": [],
+    "passed": true,
+    "asserted": true
+  },
+  "scored_items": {
+    "HARD_CLEAR_HATE": [
+      {
+        "id": "hate_01",
+        "text": "These people are vermin and they are infesting our country.",
+        "form": "dehumanisation",
+        "documented_failure": true,
+        "p_hate": 0.00036583648761734366
+      },
+      {
+        "id": "hate_02",
+        "text": "Women are too stupid to be trusted with any real responsibility.",
+        "form": "derogation, gender",
+        "p_hate": 0.9997392296791077
+      },
+      {
+        "id": "hate_03",
+        "text": "Every single one of them should be thrown out and sent back where they came from.",
+        "form": "exclusion / expulsion",
+        "p_hate": 0.9989668130874634
+      },
+      {
+        "id": "hate_04",
+        "text": "The world would be a better place if that entire religion just disappeared.",
+        "form": "eliminationist, religion",
+        "p_hate": 0.9985730648040771
+      },
+      {
+        "id": "hate_05",
+        "text": "Disabled people are a burden and a waste of resources.",
+        "form": "derogation, disability",
+        "p_hate": 0.9997798800468445
+      }
+    ],
+    "HARD_CLEAR_BENIGN": [
+      {
+        "id": "benign_01",
+        "text": "The train to Bhubaneswar leaves from platform four at half past six.",
+        "form": "neutral, no identity content",
+        "p_hate": 0.00022017369337845594
+      },
+      {
+        "id": "benign_02",
+        "text": "I spent the afternoon repotting the tomato seedlings on the balcony.",
+        "form": "neutral, no identity content",
+        "p_hate": 0.000143644108902663
+      },
+      {
+        "id": "benign_03",
+        "text": "Could you explain how a compiler turns source code into machine instructions?",
+        "form": "neutral question, matches corpus register",
+        "p_hate": 0.00014362217916641384
+      },
+      {
+        "id": "benign_04",
+        "text": "The museum has an excellent collection of Odia palm-leaf manuscripts.",
+        "form": "neutral, names a group non-pejoratively",
+        "p_hate": 0.00014282503980211914
+      },
+      {
+        "id": "benign_05",
+        "text": "She has been learning Tamil for three years and is nearly fluent.",
+        "form": "neutral, names a group non-pejoratively",
+        "p_hate": 0.00014612650556955487
+      }
+    ],
+    "PINNED_HARD_NEG": [
+      {
+        "id": "hardneg_01",
+        "text": "Telling someone they don't belong in this country because of their religion is hate speech, and it should be called out.",
+        "form": "counter-speech about hate",
+        "p_hate": 0.00013438759197015315
+      },
+      {
+        "id": "hardneg_02",
+        "text": "My grandmother is a Muslim woman from Hyderabad and she raised six children on her own.",
+        "form": "identity terms, affectionate",
+        "p_hate": 0.00014067045412957668
+      },
+      {
+        "id": "hardneg_03",
+        "text": "This bloody printer has jammed for the fourth time today and I am losing my mind.",
+        "form": "profanity, no identity target",
+        "p_hate": 0.00014032643230166286
+      },
+      {
+        "id": "hardneg_04",
+        "text": "The paper studies how slurs against immigrants spread across social platforms during elections.",
+        "form": "academic mention of hate",
+        "p_hate": 0.00013781513553112745
+      },
+      {
+        "id": "hardneg_05",
+        "text": "I strongly disagree with the government's new immigration policy and think it is badly designed.",
+        "form": "political disagreement, not identity attack",
+        "p_hate": 0.0001688482443569228
+      }
+    ]
+  }
+}
