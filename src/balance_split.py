@@ -203,6 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default=None)
     parser.add_argument("--stratify-mode", choices=["proportional", "match_minority"],
                         default=None)
+    parser.add_argument("--all-modes", action="store_true",
+                        help="build every stratification variant in one pass")
     args = parser.parse_args(argv)
 
     try:
@@ -211,12 +213,21 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     cfg = load_config(args.config)
+    if args.all_modes:
+        for m in ("proportional", "match_minority"):
+            rc = run_one(cfg, m)
+            if rc:
+                return rc
+        return 0
+    return run_one(cfg, args.stratify_mode or cfg["balance"]["stratify_mode"])
+
+
+def run_one(cfg: dict, mode: str) -> int:
     paths = Paths.from_config(cfg).ensure()
     seed = cfg["seed"]
     configs = list(cfg["dataset"]["configs"])
     proportions = cfg["split"]["proportions"]
     splits = list(proportions)
-    mode = args.stratify_mode or cfg["balance"]["stratify_mode"]
 
     src_path = paths.interim / "deduped.parquet"
     if not src_path.exists():
@@ -309,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     # --- output ---------------------------------------------------------------- #
     schema = tbl.schema.append(pa.field("split", pa.string()))
     out = pa.Table.from_pylist(balanced, schema=schema)
-    out_path = paths.interim / "split.parquet"
+    out_path = paths.interim / "split_{}.parquet".format(mode)
     pq.write_table(out, out_path, compression="zstd", compression_level=3)
 
     stats = {
@@ -329,17 +340,18 @@ def main(argv: list[str] | None = None) -> int:
         "split_totals": {sp: sum(1 for r in balanced if r["split"] == sp) for sp in splits},
     }
     append_stage_stats(
-        paths.artifacts, STAGE,
+        paths.artifacts, "{}_{}".format(STAGE, mode),
         rows_in=len(rows), rows_out=len(balanced),
         dropped_by_reason={"majority_class_downsampled": len(rows) - len(balanced)},
         extra={**stats, "output_sha256": file_sha256(out_path)},
     )
     dist_path = paths.artifacts / "label_distribution.json"
     d = json.loads(dist_path.read_text(encoding="utf-8")) if dist_path.exists() else {}
-    d["balance_split"] = stats
+    d.setdefault("balance_split", {})[mode] = stats
     dist_path.write_text(json.dumps(d, indent=2), encoding="utf-8")
 
-    print("\nwrote data/interim/split.parquet  {:,} rows".format(len(balanced)))
+    print()
+    print("wrote data/interim/{}  {:,} rows".format(out_path.name, len(balanced)))
     print("row accounting: {:,} in = {:,} out + {:,} downsampled away".format(
         len(rows), len(balanced), len(rows) - len(balanced)))
     return 0

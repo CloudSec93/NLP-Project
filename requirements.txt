@@ -21,6 +21,9 @@ transformers==4.44.2
 # --- deduplication (Stage 5) ---
 datasketch==1.6.5
 
+# --- surface-feature diagnostic (Stage 7A) ---
+scikit-learn==1.5.2
+
 # --- config / misc ---
 PyYAML==6.0.2
 regex==2024.9.11
