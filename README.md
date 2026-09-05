@@ -21,7 +21,7 @@ depends on is **`PROMPT.md` §7**.
 | 2 — extract turn-0 prompt pairs | `src/extract.py` | **done** |
 | 3 — teacher inference (`p(hate)`) | `src/label.py` | **done** |
 | 4 — threshold + filter (0.90 / 0.05) | `src/filter.py` | **done** |
-| 5 — exact + near-duplicate dedup | `src/dedup.py` | not started |
+| 5 — exact + near-duplicate dedup | `src/dedup.py` | **done** |
 | 6 — balance + deterministic split | `src/balance_split.py` | not started |
 | 7 — freeze + data card | `src/report.py` | not started |
 
@@ -65,7 +65,7 @@ git clone <this-repo> && cd odiaeval-hate-task1
 bash reproduce.sh
 ```
 
-`reproduce.sh` currently runs Stages 0–4: installs pinned deps, verifies every pinned
+`reproduce.sh` currently runs Stages 0–5: installs pinned deps, verifies every pinned
 revision resolves on the Hub and writes `artifacts/manifest.json`, then acquires the three
 configs into `data/raw/`, then extracts the turn-0 prompt pairs. Later stages are wired in
 as they are built. Stage 1 takes about 13 minutes cold and seconds warm; Stage 2 about a
@@ -81,6 +81,7 @@ python -m src.extract                   # Stage 2 -> data/interim/pairs.parquet
 python -m src.canary --hatecheck        # prove the teacher (no corpus needed)
 python -m src.label  --hatecheck        # Stage 3 -> data/interim/scored.parquet
 python -m src.filter                    # Stage 4 -> data/interim/labelled.parquet
+python -m src.dedup  --sweep 20000       # Stage 5 -> data/interim/deduped.parquet
 python -m src.agreement sample          # optional: human-agreement CSVs to fill
 ```
 
@@ -101,7 +102,7 @@ pip install pytest
 pytest
 ```
 
-96 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
+117 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
 normalisation, deterministic split assignment (including stability under row insertion),
 and the fixed-threshold guard. Stage 1 covers the source-schema assertions and turn-0
 extraction on a fixture with a single-turn row, a multi-turn row, and a row whose
@@ -115,7 +116,10 @@ away), the canary tiers, threshold banding at exactly 0.05/0.90 and just either 
 input exactly once. Stage 4 covers banding at the exact inclusive bounds, the mutual
 information and Cramer's V implementations against known-answer tables, the yield
 escalation rule, deterministic order-independent stratified sampling, Cohen's kappa, and
-a check that the blind-annotation CSV can never carry the teacher's label.
+a check that the blind-annotation CSV can never carry the teacher's label. Stage 5 covers
+union-find determinism, shingling, clustering that is independent of input order, and the
+majority-cell tie-break — including that a 4-HATE/1-NON_HATE cluster never survives as its
+NON_HATE member.
 
 ## Layout
 

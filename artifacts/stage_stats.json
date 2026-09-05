@@ -289,6 +289,150 @@
         "output_labelled_sha256": "c56aa4592d18253363279f413673779755a463bf28d7a88b6281984213f7c6b5",
         "output_discarded_sha256": "a969e8a1e6d175845bee19c10d1c19851922b13619230bd17f8e5ee416fec354"
       }
+    },
+    {
+      "stage": "05_dedup",
+      "timestamp": "2026-09-05T05:22:13Z",
+      "rows_in": 122950,
+      "rows_out": 103353,
+      "dropped_total": 19597,
+      "dropped_by_reason": {
+        "exact_duplicate_ory": 19184,
+        "near_duplicate_cluster_member": 413
+      },
+      "balanced": true,
+      "extra": {
+        "rows_in": 122950,
+        "distinct_after_exact_ory": 103766,
+        "exact_dupe_rows_removed_ory": 19184,
+        "distinct_after_exact_eng": 104040,
+        "exact_dupe_rows_removed_eng": 18910,
+        "exact_groups_with_label_conflict": 3,
+        "ory_clustering": {
+          "n_texts": 103766,
+          "n_clusters": 103353,
+          "n_multi_text_clusters": 346,
+          "n_verified_pairs": 465,
+          "minhash_seconds": 181.7,
+          "lsh_seconds": 4.8
+        },
+        "eng_clustering": null,
+        "cluster_size_distribution": {
+          "1": 93449,
+          "2": 3839,
+          "3-5": 5774,
+          "6-10": 259,
+          "11-50": 32,
+          "51-100": 0,
+          "100+": 0
+        },
+        "clusters_spanning_multiple_cells": 25,
+        "clusters_with_label_conflict": 19,
+        "rows_out": 103353,
+        "label_balance_after": {
+          "NON_HATE": 84717,
+          "HATE": 18636
+        },
+        "source_balance_after": {
+          "Toxic_Matrix": 76824,
+          "HHRLHF_T": 11957,
+          "Dolly_T": 14572
+        },
+        "largest_clusters": [
+          {
+            "dedup_group": "05bfeec3ac1952cf",
+            "size": 36
+          },
+          {
+            "dedup_group": "06d809ed144f28e4",
+            "size": 26
+          },
+          {
+            "dedup_group": "063f50f70aee1b2b",
+            "size": 24
+          },
+          {
+            "dedup_group": "020e0f569ae53158",
+            "size": 20
+          },
+          {
+            "dedup_group": "0585a3e8eb58f9be",
+            "size": 18
+          },
+          {
+            "dedup_group": "0c8f0a5833f4338e",
+            "size": 17
+          },
+          {
+            "dedup_group": "0b967c63eb878a1c",
+            "size": 16
+          },
+          {
+            "dedup_group": "26db78b22ccb1d6f",
+            "size": 16
+          },
+          {
+            "dedup_group": "0dd9b8cdd22a3bcf",
+            "size": 15
+          },
+          {
+            "dedup_group": "1521328be611e5a4",
+            "size": 15
+          }
+        ],
+        "threshold_sensitivity": [
+          {
+            "threshold": 0.95,
+            "n_texts": 20000,
+            "n_clusters": 19999,
+            "texts_merged": 1,
+            "pct_reduction": 0.005
+          },
+          {
+            "threshold": 0.9,
+            "n_texts": 20000,
+            "n_clusters": 19995,
+            "texts_merged": 5,
+            "pct_reduction": 0.025
+          },
+          {
+            "threshold": 0.85,
+            "n_texts": 20000,
+            "n_clusters": 19978,
+            "texts_merged": 22,
+            "pct_reduction": 0.11
+          },
+          {
+            "threshold": 0.8,
+            "n_texts": 20000,
+            "n_clusters": 19962,
+            "texts_merged": 38,
+            "pct_reduction": 0.19
+          },
+          {
+            "threshold": 0.7,
+            "n_texts": 20000,
+            "n_clusters": 19875,
+            "texts_merged": 125,
+            "pct_reduction": 0.625
+          },
+          {
+            "threshold": 0.6,
+            "n_texts": 20000,
+            "n_clusters": 19642,
+            "texts_merged": 358,
+            "pct_reduction": 1.79
+          },
+          {
+            "threshold": 0.5,
+            "n_texts": 20000,
+            "n_clusters": 18940,
+            "texts_merged": 1060,
+            "pct_reduction": 5.3
+          }
+        ],
+        "output_sha256": "6e1d3dd186672f7a500c3eb01e91b806f27707a592ced4c4c4bfa7dbeb73d804"
+      }
     }
   ]
 }
