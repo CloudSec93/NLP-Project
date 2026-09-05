@@ -433,6 +433,121 @@
         ],
         "output_sha256": "6e1d3dd186672f7a500c3eb01e91b806f27707a592ced4c4c4bfa7dbeb73d804"
       }
+    },
+    {
+      "stage": "06_balance_split",
+      "timestamp": "2026-09-05T05:33:10Z",
+      "rows_in": 103353,
+      "rows_out": 37272,
+      "dropped_total": 66081,
+      "dropped_by_reason": {
+        "majority_class_downsampled": 66081
+      },
+      "balanced": true,
+      "extra": {
+        "stratify_mode": "proportional",
+        "minority_label": "HATE",
+        "majority_label": "NON_HATE",
+        "target_per_class": 18636,
+        "majority_quota_by_source": {
+          "Toxic_Matrix": 13142,
+          "HHRLHF_T": 2305,
+          "Dolly_T": 3189
+        },
+        "minority_by_source": {
+          "Toxic_Matrix": 17082,
+          "HHRLHF_T": 1480,
+          "Dolly_T": 74
+        },
+        "association_before_balance": {
+          "mi_nats": 0.030199471567683118,
+          "entropy_source": 0.7462295412387093,
+          "entropy_label": 0.47186939094752406,
+          "nmi_arithmetic": 0.049584595749511684,
+          "nmi_min": 0.06399964089012411,
+          "nmi_max": 0.04046941309446592,
+          "cramers_v": 0.20169964318907926
+        },
+        "association_after_balance": {
+          "mi_nats": 0.06054340978084027,
+          "entropy_source": 0.6154625463129937,
+          "entropy_label": 0.6931471805599453,
+          "nmi_arithmetic": 0.09253088760927237,
+          "nmi_min": 0.09837058346366197,
+          "nmi_max": 0.08734567704932662,
+          "cramers_v": 0.31367012404030015
+        },
+        "three_way_counts": {
+          "train|HATE|Toxic_Matrix": 13697,
+          "train|HATE|HHRLHF_T": 1196,
+          "train|HATE|Dolly_T": 55,
+          "train|NON_HATE|Toxic_Matrix": 10559,
+          "train|NON_HATE|HHRLHF_T": 1860,
+          "train|NON_HATE|Dolly_T": 2550,
+          "validation|HATE|Toxic_Matrix": 1686,
+          "validation|HATE|HHRLHF_T": 140,
+          "validation|HATE|Dolly_T": 8,
+          "validation|NON_HATE|Toxic_Matrix": 1210,
+          "validation|NON_HATE|HHRLHF_T": 208,
+          "validation|NON_HATE|Dolly_T": 323,
+          "test|HATE|Toxic_Matrix": 1699,
+          "test|HATE|HHRLHF_T": 144,
+          "test|HATE|Dolly_T": 11,
+          "test|NON_HATE|Toxic_Matrix": 1373,
+          "test|NON_HATE|HHRLHF_T": 237,
+          "test|NON_HATE|Dolly_T": 316
+        },
+        "per_cell_split_proportions": {
+          "HATE|Dolly_T": {
+            "n": 74,
+            "train": 55,
+            "validation": 8,
+            "test": 11
+          },
+          "HATE|HHRLHF_T": {
+            "n": 1480,
+            "train": 1196,
+            "validation": 140,
+            "test": 144
+          },
+          "HATE|Toxic_Matrix": {
+            "n": 17082,
+            "train": 13697,
+            "validation": 1686,
+            "test": 1699
+          },
+          "NON_HATE|Dolly_T": {
+            "n": 3189,
+            "train": 2550,
+            "validation": 323,
+            "test": 316
+          },
+          "NON_HATE|HHRLHF_T": {
+            "n": 2305,
+            "train": 1860,
+            "validation": 208,
+            "test": 237
+          },
+          "NON_HATE|Toxic_Matrix": {
+            "n": 13142,
+            "train": 10559,
+            "validation": 1210,
+            "test": 1373
+          }
+        },
+        "n_dedup_groups": 37272,
+        "dedup_groups_spanning_splits": 0,
+        "class_balance": {
+          "NON_HATE": 18636,
+          "HATE": 18636
+        },
+        "split_totals": {
+          "train": 29917,
+          "validation": 3575,
+          "test": 3780
+        },
+        "output_sha256": "affccf77d66b76d53460c1defee4bc24d8ed064cec65aeab9a9a5a9bb07d839a"
+      }
     }
   ]
 }

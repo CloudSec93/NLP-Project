@@ -33,12 +33,12 @@ python -m src.filter
 echo "==> [5/7] exact + near-duplicate dedup"
 python -m src.dedup --sweep 20000
 
+echo "==> [6/7] balance + deterministic stratified split"
+python -m src.balance_split
+
 # --- stages below are built one at a time; uncomment as they land -------------
-# echo "==> [6/7] balance + deterministic stratified split"
-# python -m src.balance_split
-#
 # echo "==> [7/7] freeze release artefacts + data card"
 # python -m src.report
 
 echo
-echo "Stages 0-5 complete. See artifacts/stage_stats.json and label_distribution.json."
+echo "Stages 0-6 complete. See artifacts/stage_stats.json and label_distribution.json."

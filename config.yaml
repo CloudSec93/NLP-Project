@@ -115,6 +115,20 @@ dedup:
 balance:
   method: "downsample_majority"  # [choice] never upsample the minority
   stratify_by: "source_config"   # keep any Stage-4 mitigation intact
+  # How the majority class is stratified across source_config when downsampling.
+  # Measured on the post-dedup corpus (see data card):
+  #   proportional   - keep NON_HATE's own source mix (70.5/12.4/17.1).
+  #                    NMI(source;label) 0.0496 -> 0.0925. Balancing AMPLIFIES the
+  #                    confound, because giving the minority class equal weight
+  #                    amplifies its distinctive source profile.
+  #   match_minority - give NON_HATE the same source mix as HATE (91.7/7.9/0.4).
+  #                    NMI -> 0.0000 exactly: source carries no label information.
+  #                    Costs nothing in corpus size (37,272 either way) but makes
+  #                    the corpus register-monotone and discards ~14.4k benign
+  #                    Dolly_T rows.
+  # Default is proportional: it is the non-restructuring option, and PROMPT.md
+  # forbids restructuring the corpus without an explicit decision.
+  stratify_mode: "proportional"  # proportional | match_minority
 split:
   proportions: {train: 0.80, validation: 0.10, test: 0.10}   # [choice] 80/10/10
   stratify_by: ["label", "source_config"]
