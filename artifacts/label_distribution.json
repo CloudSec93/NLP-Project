@@ -951,7 +951,8 @@
         "macro_f1_validation": 0.6388556874267639,
         "f1_non_hate": 0.6358251057827927,
         "f1_hate": 0.6418862690707351,
-        "majority_class_macro_f1": 0.3275018811136193,
+        "degenerate_always_one_class_macro_f1": 0.3275018811136193,
+        "random_chance_macro_f1": 0.5008455544028549,
         "coefficients_ranked": [
           {
             "feature": "count_uppercase",
@@ -1009,7 +1010,8 @@
         "macro_f1_validation": 0.6219599359148764,
         "f1_non_hate": 0.618469358938153,
         "f1_hate": 0.6254505128915997,
-        "majority_class_macro_f1": 0.32743695897628905,
+        "degenerate_always_one_class_macro_f1": 0.32743695897628905,
+        "random_chance_macro_f1": 0.49886834597560165,
         "coefficients_ranked": [
           {
             "feature": "char_length",

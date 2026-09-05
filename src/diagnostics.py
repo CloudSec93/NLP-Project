@@ -119,8 +119,20 @@ def run_variant(paths: Paths, variant: str, seed: int) -> dict:
 
     macro = f1_score(yva, pred, average="macro")
     per_class = f1_score(yva, pred, average=None, labels=[0, 1])
-    # always-predict-one-class reference on a balanced set
-    majority = f1_score(yva, np.zeros_like(yva), average="macro")
+
+    # Three reference floors, so nobody can quote only the flattering one:
+    #   degenerate - always predict one class. On balanced binary this is ~0.33,
+    #                and it is NOT the chance level: it is what a broken model gets.
+    #   random     - independent coin flips. On balanced binary this is ~0.50 and
+    #                IS the chance level the diagnostic must be read against.
+    degenerate = f1_score(yva, np.zeros_like(yva), average="macro")
+    rng = np.random.default_rng(seed)
+    random_macro = float(
+        np.mean([
+            f1_score(yva, rng.integers(0, 2, size=len(yva)), average="macro")
+            for _ in range(25)
+        ])
+    )
 
     coefs = clf[-1].coef_[0]
     ranked = sorted(
@@ -138,7 +150,8 @@ def run_variant(paths: Paths, variant: str, seed: int) -> dict:
         "macro_f1_validation": float(macro),
         "f1_non_hate": float(per_class[0]),
         "f1_hate": float(per_class[1]),
-        "majority_class_macro_f1": float(majority),
+        "degenerate_always_one_class_macro_f1": float(degenerate),
+        "random_chance_macro_f1": random_macro,
         "coefficients_ranked": ranked,
         "constant_features": constant,
     }
@@ -154,7 +167,12 @@ def print_variant(res: dict) -> None:
     print("  macro-F1 (validation)      {:.4f}".format(res["macro_f1_validation"]))
     print("    F1 NON_HATE              {:.4f}".format(res["f1_non_hate"]))
     print("    F1 HATE                  {:.4f}".format(res["f1_hate"]))
-    print("  always-one-class reference {:.4f}".format(res["majority_class_macro_f1"]))
+    print()
+    print("  reference floors:")
+    print("    always-one-class (degenerate) {:.4f}   <- NOT the chance level".format(
+        res["degenerate_always_one_class_macro_f1"]))
+    print("    random 50/50 (chance)         {:.4f}   <- read the result against THIS".format(
+        res["random_chance_macro_f1"]))
     print()
     print("  coefficients by |magnitude| (standardised features):")
     for d in res["coefficients_ranked"]:
@@ -164,30 +182,52 @@ def print_variant(res: dict) -> None:
     print("=" * 92)
 
 
-def interpret(results: dict) -> list[str]:
+def interpret(results: dict, target: float = 0.9094) -> list[str]:
+    """Read the baseline against CHANCE, not against the degenerate floor.
+
+    On balanced binary data, always predicting one class gives macro-F1 ~0.33.
+    That is what a broken model scores, not what guessing scores. Random 50/50
+    guessing gives ~0.50, and that is the level the shortcut must be measured
+    against. Quoting 0.33 would overstate the finding.
+    """
     lines = []
     for v, r in results.items():
         f1 = r["macro_f1_validation"]
+        chance = r["random_chance_macro_f1"]
+        covered = (f1 - chance) / (target - chance) * 100
         lines.append(
-            "  {:<16} macro-F1 {:.4f} - a model that cannot read a single word "
-            "recovers {:.1f}% of".format(v, f1, f1 * 100)
+            "  {:<16} macro-F1 {:.4f}  =  {:+.4f} over chance ({:.4f}); covers "
+            "{:.0f}% of the".format(v, f1, f1 - chance, chance, covered)
         )
         lines.append(
-            "  {:<16} the label from surface form alone.".format("")
+            "  {:<16} distance from chance to the {:.4f} reproduction target."
+            "".format("", target)
         )
-    if len(results) == 2:
-        p = results["proportional"]["macro_f1_validation"]
-        m = results["match_minority"]["macro_f1_validation"]
+    if len(results) == 2 and "proportional" in results and "match_minority" in results:
+        p_ = results["proportional"]["macro_f1_validation"]
+        m_ = results["match_minority"]["macro_f1_validation"]
         lines.append("")
         lines.append(
-            "  proportional - match_minority = {:+.4f}. That difference is the part of "
-            "the".format(p - m)
+            "  proportional - match_minority = {:+.4f}. The two corpora are identical "
+            "except".format(p_ - m_)
         )
         lines.append(
-            "  shortcut created by the NON_HATE stratification, isolated from everything "
-            "else"
+            "  for which NON_HATE rows were kept, so that difference isolates the part "
+            "of the"
         )
-        lines.append("  (the two corpora are identical except which NON_HATE rows were kept).")
+        lines.append(
+            "  shortcut created by source stratification. It is small: match_minority "
+            "drives"
+        )
+        lines.append(
+            "  NMI(source;label) to exactly 0.0000 and still leaves most of the "
+            "shortcut standing."
+        )
+        lines.append(
+            "  The remainder lives in the LABELLING FUNCTION, not the corpus mix - see "
+            "the"
+        )
+        lines.append("  question-form section of the data card.")
     return lines
 
 

@@ -1,146 +1,163 @@
 # OdiaEval — hate-speech dataset & weak-labelling pipeline (Task 1)
 
 Builds a **frozen, reproducible, machine-translated Odia hate-speech dataset** from
-`ai4bharat/indic-align`, weak-labelled through a pinned RoBERTa teacher. The dataset is
+`ai4bharat/indic-align`, weakly labelled through a pinned RoBERTa teacher. The dataset is
 consumed by the modelling half of the project (fine-tuning `ai4bharat/IndicBERTv2-MLM-only`)
 — **this repository does not train or evaluate any model.**
 
-See [`CLAUDE.md`](CLAUDE.md) for the standing constraints and the scope boundary, and
-[`PROMPT.md`](PROMPT.md) for the full build spec. The handoff schema the modelling half
-depends on is **`PROMPT.md` §7**.
+> ## ⚠️ `text_eng` must never be given to the student model.
+> The aligned English prompt ships in the release because error analysis without it is
+> painful. It is the text the labels were derived from, so a model given it can score
+> near-perfectly while learning nothing about Odia. **It is a trivially available leak.**
+> Use it for error analysis and nothing else.
 
-> ⚠️ **`text_eng` must never be given to the student model.** It is shipped in the release
-> for labelling evidence and error analysis only. It is a trivially available leak.
+**Read [`artifacts/data_card.md`](artifacts/data_card.md) before using this data.** It
+documents a labelling artefact that changes how any score on this dataset should be
+interpreted (§7 of the card).
 
-## Status
+---
 
-| Stage | Module | State |
+## The releases
+
+Two variants, identical in every respect **except which NON_HATE rows the class balancing
+kept**. HATE rows and their split assignments are byte-for-byte identical between them.
+
+| variant | NON_HATE source mix | NMI(source; label) | when to use |
+|---|---|---:|---|
+| **`odia_hate_v1_proportional`** | natural (70.5 / 12.4 / 17.1) | 0.0925 | **primary** — the likeliest provenance of the published 90.94 target |
+| **`odia_hate_v1_match_minority`** | matched to HATE (91.7 / 7.9 / 0.4) | 0.0000 | ablation — source carries zero label information |
+
+```
+data/processed/odia_hate_v1_<variant>/{train,validation,test}.{parquet,jsonl}
+```
+
+37,272 rows each, exactly balanced (18,636 HATE / 18,636 NON_HATE), split 80/10/10.
+
+**Training on both and reporting the difference is recommended.** It costs one extra
+fine-tuning run and measures how much of a reported score is source shortcut rather than
+language ability — see §8 of the data card.
+
+### Schema — this is the interface; do not rename these columns
+
+| column | type | meaning |
 |---|---|---|
-| 0 — scaffold + pinned-SHA manifest | `src/resolve_manifest.py` | **done** |
-| 1 — acquire (column-pruned parquet) | `src/acquire.py` | **done** |
-| 2 — extract turn-0 prompt pairs | `src/extract.py` | **done** |
-| 3 — teacher inference (`p(hate)`) | `src/label.py` | **done** |
-| 4 — threshold + filter (0.90 / 0.05) | `src/filter.py` | **done** |
-| 5 — exact + near-duplicate dedup | `src/dedup.py` | **done** |
-| 6 — balance + deterministic split | `src/balance_split.py` | **done** |
-| 7 — freeze + data card | `src/report.py` | not started |
+| `example_id` | string | stable 16-hex id, unique across the corpus |
+| `doc_id` | string | source `doc_id` from IndicAlign |
+| `source_config` | string | `Toxic_Matrix` \| `HHRLHF_T` \| `Dolly_T` |
+| `text_ory` | string | **the model input** — Odia-script user prompt, turn 0 |
+| `text_eng` | string | aligned English prompt — **error analysis only, never a feature** |
+| `label` | int8 | `0` = NON_HATE, `1` = HATE |
+| `label_str` | string | `NON_HATE` \| `HATE` |
+| `teacher_prob_hate` | float32 | `p(hate)`, rounded to 6 dp — the value thresholded on |
+| `teacher_prob_hate_raw` | float32 | `p(hate)` exactly as computed — audit trail |
+| `dedup_group` | string | near-duplicate cluster id; never spans two splits |
+| `split` | string | `train` \| `validation` \| `test` |
+| `num_turns` | int16 | from source, for auditing |
+| `ory_script_purity` | float32 | fraction of Odia-block letter codepoints |
 
-## Pinned artefacts
+## For downstream users
 
-| Role | Identifier | Revision |
-|---|---|---|
-| Dataset | `ai4bharat/indic-align` (`Toxic_Matrix`, `HHRLHF_T`, `Dolly_T`) | `032b6a9070e7f85f1a38e0506419f4590a20455a` |
-| Dataset — parquet convert | `refs/convert/parquet` | `40d2d14e81a45934c111a80ffe61429606513355` |
-| Teacher (labeller) | `facebook/roberta-hate-speech-dynabench-r4-target` | `391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6` |
+**Do:**
+- train on `text_ory` and `label` only
+- select checkpoints on the **validation** split
+- evaluate once on `test`, and report accuracy, macro-F1 and HATE P/R/F1
+- report the surface-feature baseline (0.6389 / 0.6220 macro-F1) alongside any score
+- break the native-set error analysis down by **question vs statement** — the card makes a
+  falsifiable prediction about this in §7
 
-`id2label = {0: "nothate", 1: "hate"}`, asserted at load. Thresholds 0.90 / 0.05 are fixed
-by the assignment; changing them in `config.yaml` fails loudly.
-
-## Data volume
-
-Stage 1 reads the Hugging Face hosted parquet at the pinned `refs/convert/parquet`
-revision and keeps only `doc_id, num_turns, eng_Latn, ory_Orya`. Default mode is
-**`stream`**: the remote parquet is range-read row group by row group and columns are
-pruned before anything is materialised, so the 1.71 GB source is **never stored locally**.
-
-| Config | Rows | Source parquet (28 langs) | Cached after pruning |
-|---|---:|---:|---:|
-| `Toxic_Matrix` | 90,352 | ~1.27 GB | 51.6 MB |
-| `HHRLHF_T` | 32,669 | ~0.29 GB | 11.9 MB |
-| `Dolly_T` | 15,011 | ~0.15 GB | 7.2 MB |
-| **Total** | **138,032** | **~1.71 GB** | **70.7 MB (4.1%)** |
-
-`data/raw/<config>.parquet` *is* the cache — a rerun does zero network I/O. Row groups are
-staged to `data/raw/_partial/<config>/` as they arrive, so a dropped Colab session resumes
-where it stopped instead of refetching. `--mode download` fetches the full source to
-`data/raw/hf/` first (fallback for flaky networks); peak RAM in either mode is one pruned
-row group, a few MB.
+**Do not:**
+- feed `text_eng` to the model in any form
+- use the `test` split for anything before the final evaluation
+- use the native Odia gold set for training, thresholding or model selection
+- deploy a model trained on this data to moderate real Odia content — the labels carry a
+  systematic, documented bias (§2, §6 of the card)
 
 ## Reproduction
 
-Fresh Google Colab T4 (or any Linux box with Python 3.10+):
-
 ```bash
-git clone <this-repo> && cd odiaeval-hate-task1
 bash reproduce.sh
 ```
 
-`reproduce.sh` currently runs Stages 0–6: installs pinned deps, verifies every pinned
-revision resolves on the Hub and writes `artifacts/manifest.json`, then acquires the three
-configs into `data/raw/`, then extracts the turn-0 prompt pairs. Later stages are wired in
-as they are built. Stage 1 takes about 13 minutes cold and seconds warm; Stage 2 about a
-minute.
+One command, from an empty clone to both frozen releases plus the data card. Cold runtime
+is roughly 90 minutes on CPU, dominated by the teacher scoring pass; much faster on a T4.
+Stages 1 and 3 checkpoint and resume, so a dropped Colab session costs minutes rather than
+the whole run.
 
-### Run stages directly
+| stage | module | in → out | ~time |
+|---|---|---|---|
+| 0 | `resolve_manifest.py` | — → `artifacts/manifest.json` | 10 s |
+| 1 | `acquire.py` | HF parquet → `data/raw/*.parquet` | 13 min |
+| 2 | `extract.py` | `data/raw/` → `pairs.parquet` | 1 min |
+| 3 | `label.py` | `pairs` → `scored.parquet` | 60 min CPU |
+| 4 | `filter.py` | `scored` → `labelled` + `discarded` | 30 s |
+| 5 | `dedup.py` | `labelled` → `deduped.parquet` | 8 min |
+| 6 | `balance_split.py` | `deduped` → `split_<variant>.parquet` | 1 min |
+| 7a | `diagnostics.py` | `split_*` → surface baseline | 10 s |
+| 7 | `report.py` | `split_*` → releases + data card | 1 min |
+
+Individual stages run as `python -m src.<module>`; notebooks are thin callers only.
+
+### Data volume
+
+Stage 1 range-reads the hosted parquet over HTTP and prunes to four columns before
+materialising anything, so the **1.71 GB source is never stored locally** — about 71 MB
+lands in `data/raw/`. Peak RAM is one pruned row group, a few MB.
+
+### Determinism
+
+Seed 42 throughout. Split membership is `sha256(f"{seed}:{dedup_group}")` bucketed by
+proportion — a pure function of a stable id, so **adding a row cannot move an existing row
+between splits**. Balancing uses a seeded RNG over id-sorted pools; near-duplicate clusters
+are built with union-find over *sorted* pairs so the clustering library's insertion order
+cannot leak in.
+
+**Verified:** on CPU with an fp32 forward pass, all 12 release files are byte-identical
+SHA-256 across two independent runs. On a T4 in fp16 the stored floats will differ in their
+low-order bits; the *labels* are protected because the softmax is float32 regardless and
+thresholding uses the 6-dp rounded value. See §14 of the data card for the exact conditions.
+
+## Tests
 
 ```bash
-pip install -r requirements.txt
-python -m src.resolve_manifest          # Stage 0 -> artifacts/manifest.json
-python -m src.acquire                   # Stage 1 -> data/raw/<config>.parquet
-python -m src.extract                   # Stage 2 -> data/interim/pairs.parquet
-python -m src.canary --hatecheck        # prove the teacher (no corpus needed)
-python -m src.label  --hatecheck        # Stage 3 -> data/interim/scored.parquet
-python -m src.filter                    # Stage 4 -> data/interim/labelled.parquet
-python -m src.dedup  --sweep 20000       # Stage 5 -> data/interim/deduped.parquet
-python -m src.balance_split             # Stage 6 -> data/interim/split.parquet
-python -m src.agreement sample          # optional: human-agreement CSVs to fill
-```
-
-Stage 3 refuses to score the corpus until the teacher passes an orientation canary
-(`tests/fixtures/canary.py`). It scores in length-sorted batches, checkpoints to
-`data/interim/_scores/shard_*.parquet` every 200 batches, and verifies on completion that
-the shards cover the Stage 2 row set exactly — no gaps, no duplicates.
-
-Stage 2 refuses to write output if any single quality gate drops more than
-`extract.max_gate_drop_pct` (2%) of a config — that would mean the gate or its premise is
-wrong. Pass `--allow-high-drop` to proceed deliberately after looking at the sampled
-rejects.
-
-### Tests
-
-```bash
-pip install pytest
 pytest
 ```
 
-138 tests. Stage 0 covers script-purity scoring (Odia / Latin / mixed / boundary), dedup
-normalisation, deterministic split assignment (including stability under row insertion),
-and the fixed-threshold guard. Stage 1 covers the source-schema assertions and turn-0
-extraction on a fixture with a single-turn row, a multi-turn row, and a row whose
-English/Odia turn counts disagree — including an assertion that index `[1]` (the assistant
-response) can never surface. Stage 2 covers the gates, their fixed ordering (first failure
-is the recorded reason, so every row is counted exactly once), NFC-before-gating, and the
-inclusive length and purity boundaries. Stage 3 covers the `id2label` orientation
-assertions (including that an inverted map is fatal and a case change is *not* normalised
-away), the canary tiers, threshold banding at exactly 0.05/0.90 and just either side, the
-6-dp rounding, and checkpoint resume — kill mid-run, restart, assert the union covers the
-input exactly once. Stage 4 covers banding at the exact inclusive bounds, the mutual
-information and Cramer's V implementations against known-answer tables, the yield
-escalation rule, deterministic order-independent stratified sampling, Cohen's kappa, and
-a check that the blind-annotation CSV can never carry the teacher's label. Stage 5 covers
-union-find determinism, shingling, clustering that is independent of input order, and the
-majority-cell tie-break — including that a 4-HATE/1-NON_HATE cluster never survives as its
-NON_HATE member. Stage 6 covers quota allocation, order-independent downsampling that
-never upsamples, and the leakage check — that a shared `dedup_group` always lands in one
-split, plus a companion test showing that hashing `example_id` instead *would* leak.
+176 tests. They cover the `List[List[string]]` extraction including multi-turn and ragged
+rows, script purity, teacher `id2label` orientation (an inverted map is fatal), the canary
+tiers, threshold banding at exactly 0.05 and 0.90, checkpoint resume, clustering
+determinism, the majority-cell tie-break, release schema conformance, manifest
+completeness, end-to-end row accounting, and **the leakage check** — that no `dedup_group`
+spans two splits, plus a companion test proving that hashing `example_id` instead would
+leak.
 
 ## Layout
 
 ```
-config.yaml            every tunable; thresholds fixed at 0.90 / 0.05
+config.yaml            every tunable; teacher thresholds fixed at 0.90 / 0.05
 requirements.txt       == pins
-reproduce.sh           one-command reproduction
-src/                   one module per stage + _common / textnorm / hashing
-tests/                 real assertions on fixture data
+reproduce.sh           the one command
+src/                   one module per stage, plus _common / textnorm / hashing /
+                       teacher / canary / diagnostics / agreement / card
+tests/                 real assertions on fixture and frozen data
 docs/                  the professor's assignment .docx / .pptx (source of truth)
-data/{raw,interim,processed}/   git-ignored; rebuilt by the pipeline
-artifacts/             manifest.json, stage_stats.json, data_card.md, label_distribution.json
+data/{raw,interim}/    git-ignored working data, rebuilt by the pipeline
+data/processed/        the two frozen releases
+artifacts/             data_card.md, manifest.json, stage_stats.json,
+                       label_distribution.json, teacher_canary.json, agreement CSVs
 ```
 
-## Determinism
+`CLAUDE.md` holds the standing constraints and the scope boundary; `PROMPT.md` is the
+build spec.
 
-Seed 42 everywhere. Split membership is `sha256(f"{seed}:{dedup_group}")` bucketed by
-proportion — a pure function of a stable id, independent of row order. `p(hate)` is
-rounded to 6 decimals before thresholding so GPU floating-point non-determinism cannot
-flip boundary rows between runs. Same commit + same `config.yaml` → byte-identical release
-parquet.
+## Outstanding
+
+**Human agreement (§12 of the card) is the one incomplete section.** The sample is prepared
+— `artifacts/agreement_sample.csv`, 100 rows, balanced by label, with the teacher's labels
+deliberately withheld so annotation measures agreement rather than anchoring. It needs a
+human to fill the `human_label` column, then:
+
+```bash
+python -m src.agreement score
+```
+
+No κ is reported until that happens, and none is fabricated.
