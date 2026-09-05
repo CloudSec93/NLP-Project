@@ -48,7 +48,16 @@ class TestSurfaceOnly:
         np.testing.assert_array_equal(Xa, Xb)
 
     def test_no_feature_name_implies_lexical_content(self) -> None:
-        banned = ("word_", "ngram", "token_id", "vocab", "tfidf", "embed", "bow", "term")
+        """Naming hygiene. The real guarantee is the invariance test above.
+
+        Note "mean_word_length" is deliberately allowed: it is the average token
+        length in characters, an aggregate that carries no lexical identity.
+        What is banned is anything that could encode *which* words are present.
+        """
+        banned = (
+            "ngram", "unigram", "bigram", "token_id", "vocab", "tfidf",
+            "embed", "bow", "lemma", "term_", "word_is", "contains_word",
+        )
         for name in FEATURE_NAMES:
             assert not any(b in name for b in banned), name
 
