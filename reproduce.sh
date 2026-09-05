@@ -27,10 +27,10 @@ python -m src.extract
 echo "==> [3/7] teacher inference (canary, then p(hate) for every English prompt)"
 python -m src.label --hatecheck
 
+echo "==> [4/7] threshold + filter (0.90 / 0.05) + confounding analysis"
+python -m src.filter
+
 # --- stages below are built one at a time; uncomment as they land -------------
-# echo "==> [4/7] threshold + filter (0.90 / 0.05)"
-# python -m src.filter
-#
 # echo "==> [5/7] exact + near-duplicate dedup"
 # python -m src.dedup
 #
@@ -41,4 +41,4 @@ python -m src.label --hatecheck
 # python -m src.report
 
 echo
-echo "Stages 0-3 complete. See artifacts/stage_stats.json."
+echo "Stages 0-4 complete. See artifacts/stage_stats.json and label_distribution.json."

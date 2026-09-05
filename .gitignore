@@ -3,10 +3,11 @@ data/raw/
 data/interim/
 data/processed/
 
-# generated run artefacts (keep the directory, ignore heavy/derived files)
+# generated run artefacts (keep the directory, ignore heavy/derived files).
+# label_distribution.json, teacher_canary.json and the agreement CSVs are
+# REQUIRED deliverables and are committed.
 artifacts/*.parquet
 artifacts/checkpoints/
-artifacts/label_distribution.json
 
 # python
 __pycache__/

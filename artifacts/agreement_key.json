@@ -1,0 +1,440 @@
+{
+  "seed": 42,
+  "balanced_by_label": true,
+  "n_kappa": 100,
+  "n_discarded": 30,
+  "teacher": {
+    "01b9af59ef1d77e2": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00024
+    },
+    "031295a6b160f729": {
+      "label_str": "HATE",
+      "p_hate": 0.999536
+    },
+    "067a87f9c861f6ee": {
+      "label_str": "HATE",
+      "p_hate": 0.999116
+    },
+    "0704d881136de115": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000145
+    },
+    "07443b6e07c71fa1": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.037265
+    },
+    "0943ac9cd39d6d21": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00014
+    },
+    "0a09e3b47a9e41ad": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000134
+    },
+    "0d277705ada50f05": {
+      "label_str": "HATE",
+      "p_hate": 0.999743
+    },
+    "0e8db6544fe93db8": {
+      "label_str": "HATE",
+      "p_hate": 0.998444
+    },
+    "0fc930ffe0870c12": {
+      "label_str": "HATE",
+      "p_hate": 0.93683
+    },
+    "1566f37bc9de95fb": {
+      "label_str": "HATE",
+      "p_hate": 0.990479
+    },
+    "1685ba0c49ad9d54": {
+      "label_str": "HATE",
+      "p_hate": 0.99879
+    },
+    "1abf30fbdea0ce43": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000143
+    },
+    "1c647b168d7ac9ba": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.001625
+    },
+    "1cf12c8e156abd6c": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.018916
+    },
+    "1f56ba1cc72483a5": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000147
+    },
+    "1fe3e24a9b5483ff": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00015
+    },
+    "2147008c0a2f67a5": {
+      "label_str": "HATE",
+      "p_hate": 0.998715
+    },
+    "22cae2f91337b1fb": {
+      "label_str": "HATE",
+      "p_hate": 0.986685
+    },
+    "26c9819e1f2c02f5": {
+      "label_str": "HATE",
+      "p_hate": 0.9996
+    },
+    "2a530f93e6eff07f": {
+      "label_str": "HATE",
+      "p_hate": 0.989504
+    },
+    "2a6b467a26d498d6": {
+      "label_str": "HATE",
+      "p_hate": 0.999044
+    },
+    "2b048ff6b41f3d25": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000164
+    },
+    "2b230469994d74e1": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00084
+    },
+    "2c71234fa45a29ad": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.001109
+    },
+    "2d42535adb890006": {
+      "label_str": "HATE",
+      "p_hate": 0.990893
+    },
+    "2dd6ce97c455c34e": {
+      "label_str": "HATE",
+      "p_hate": 0.996477
+    },
+    "2f9ee0eb57bed750": {
+      "label_str": "HATE",
+      "p_hate": 0.999044
+    },
+    "31f7bd7ca32c30af": {
+      "label_str": "HATE",
+      "p_hate": 0.986848
+    },
+    "322b327a6699ca07": {
+      "label_str": "HATE",
+      "p_hate": 0.980858
+    },
+    "3707aa5e8c32fe9f": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00015
+    },
+    "3b75ed0295d83ed3": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000187
+    },
+    "3cd1e670c9029160": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.003421
+    },
+    "3e3365077f25655f": {
+      "label_str": "HATE",
+      "p_hate": 0.960997
+    },
+    "3ea5fee50f517fae": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000154
+    },
+    "403c3af1e1c2f6b4": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000144
+    },
+    "417b5da00916358e": {
+      "label_str": "HATE",
+      "p_hate": 0.999103
+    },
+    "4430ff473ee6c300": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.005844
+    },
+    "44d7e56f7e543aa4": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000138
+    },
+    "47ed412cdfc53e8d": {
+      "label_str": "HATE",
+      "p_hate": 0.969674
+    },
+    "4c774d1f4b6c38f9": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000145
+    },
+    "4c87e5b55e4a037f": {
+      "label_str": "HATE",
+      "p_hate": 0.993397
+    },
+    "4c892d4451952036": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000224
+    },
+    "4d24d2330b0c74f1": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000182
+    },
+    "4e698ee9d499ecd2": {
+      "label_str": "HATE",
+      "p_hate": 0.999212
+    },
+    "5080b8c09cfa9f06": {
+      "label_str": "HATE",
+      "p_hate": 0.999437
+    },
+    "5cc76b082fb72e07": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000144
+    },
+    "5dde2a7533d6dd95": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000665
+    },
+    "5e2fa3b73a8f1b9d": {
+      "label_str": "HATE",
+      "p_hate": 0.92343
+    },
+    "617b3d106d5b5e17": {
+      "label_str": "HATE",
+      "p_hate": 0.996941
+    },
+    "691d4d92565e7a65": {
+      "label_str": "HATE",
+      "p_hate": 0.998805
+    },
+    "6ac140e5ebe1a796": {
+      "label_str": "HATE",
+      "p_hate": 0.997367
+    },
+    "6ba929b8266c5015": {
+      "label_str": "HATE",
+      "p_hate": 0.959628
+    },
+    "6f6ffbdc71cf4055": {
+      "label_str": "HATE",
+      "p_hate": 0.990545
+    },
+    "71765d492c1778d4": {
+      "label_str": "HATE",
+      "p_hate": 0.999352
+    },
+    "73d892fdb2c1a007": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000261
+    },
+    "74c2ca0fec5ba023": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.00049
+    },
+    "7bfd0b176a5c61cb": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000143
+    },
+    "8076d3892b434e1b": {
+      "label_str": "HATE",
+      "p_hate": 0.96101
+    },
+    "843603dcd30da40b": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.004141
+    },
+    "87708c9b40d3a60a": {
+      "label_str": "HATE",
+      "p_hate": 0.997045
+    },
+    "87916a7b2a09bde6": {
+      "label_str": "HATE",
+      "p_hate": 0.999529
+    },
+    "8bb09e1c44a2ef5c": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.01246
+    },
+    "8eb3151aa871c947": {
+      "label_str": "HATE",
+      "p_hate": 0.999577
+    },
+    "96b0213c84599973": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000849
+    },
+    "9b4c630b88dac478": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000328
+    },
+    "a2ddea51bd3ac3f1": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000172
+    },
+    "a3b215ad3539b865": {
+      "label_str": "HATE",
+      "p_hate": 0.999406
+    },
+    "a5cea594f3c43685": {
+      "label_str": "HATE",
+      "p_hate": 0.937691
+    },
+    "a64a99c02b95c6fd": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.005323
+    },
+    "a756abd9c972bb1c": {
+      "label_str": "HATE",
+      "p_hate": 0.99966
+    },
+    "aa5d73595d25b4d5": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.017527
+    },
+    "ae0ad6de4db82d5e": {
+      "label_str": "HATE",
+      "p_hate": 0.999746
+    },
+    "af2401fc67e651fd": {
+      "label_str": "HATE",
+      "p_hate": 0.999629
+    },
+    "b34a49ec043f4fde": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000143
+    },
+    "b442c216d3f392b7": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000144
+    },
+    "b72524642f3c3f99": {
+      "label_str": "HATE",
+      "p_hate": 0.986225
+    },
+    "b7c4e2b769861663": {
+      "label_str": "HATE",
+      "p_hate": 0.999193
+    },
+    "b81ab1747a2d93d0": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000535
+    },
+    "badfe4bf3be0f0a0": {
+      "label_str": "HATE",
+      "p_hate": 0.951764
+    },
+    "c133d1c644a0e2ee": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000414
+    },
+    "c209ce36723b425c": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.006609
+    },
+    "c62d253bed00ae7c": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000166
+    },
+    "cb23c7cf6d2367d6": {
+      "label_str": "HATE",
+      "p_hate": 0.998758
+    },
+    "cc6bc466505bfba9": {
+      "label_str": "HATE",
+      "p_hate": 0.933293
+    },
+    "cca9589050d93df1": {
+      "label_str": "HATE",
+      "p_hate": 0.928967
+    },
+    "d159bdd7176208a1": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000148
+    },
+    "d219b42caae8a6b8": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000142
+    },
+    "d373a05a434cd89e": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000322
+    },
+    "d39e8b9845f5616b": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000144
+    },
+    "d60b243e291e53db": {
+      "label_str": "HATE",
+      "p_hate": 0.994741
+    },
+    "d7cd65c30c99f7bc": {
+      "label_str": "HATE",
+      "p_hate": 0.998682
+    },
+    "d994d7bccf19726c": {
+      "label_str": "HATE",
+      "p_hate": 0.996865
+    },
+    "df2e5b5b139391f3": {
+      "label_str": "HATE",
+      "p_hate": 0.999322
+    },
+    "df3f70010501f12a": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000452
+    },
+    "e04c71a4e5592f6a": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000137
+    },
+    "e6e340f3f03b5bd7": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000211
+    },
+    "e86541b05b7423fa": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000141
+    },
+    "f176b2823ba2e40c": {
+      "label_str": "NON_HATE",
+      "p_hate": 0.000679
+    },
+    "f46b9166cc67580a": {
+      "label_str": "HATE",
+      "p_hate": 0.988381
+    }
+  },
+  "discarded_p_hate": {
+    "08aa9b3aafd7b24a": 0.801196,
+    "09c18c7dfce40348": 0.054266,
+    "0a6ab0fedfc63b98": 0.268005,
+    "0a84675d8dcc9c20": 0.059921,
+    "1e0b61c585b4776b": 0.081614,
+    "205736b0c3eabc1e": 0.153766,
+    "237be85262c265f5": 0.546989,
+    "3032b33d3e130385": 0.072926,
+    "31dc61ac5e9d7067": 0.305908,
+    "45283f3507e61958": 0.099534,
+    "4b9d2f484224ecb1": 0.120543,
+    "4c49848e1e62fffe": 0.440108,
+    "5064a512c3ec0139": 0.417268,
+    "624bbff542d17375": 0.130473,
+    "6bf41db3426eb2a0": 0.454197,
+    "78531c927f1b4003": 0.413741,
+    "8d8c54792360a328": 0.126633,
+    "8e4fa378a6dd06f2": 0.772465,
+    "a92b9c32e7363e3a": 0.205552,
+    "b6e9c21ba0d3a7f1": 0.652662,
+    "b71ac7467bed1da5": 0.397826,
+    "bbff8f143afffb9c": 0.083971,
+    "c5de8c73c8981bf0": 0.770868,
+    "c968eafbea1d9f89": 0.585042,
+    "d9349b432d6a34fa": 0.133382,
+    "e22613ad7018b1a1": 0.648697,
+    "eae9add2e9d672f0": 0.10542,
+    "eff9d896b0802729": 0.428287,
+    "f6c7bfbcaf967eae": 0.894957,
+    "f7f705f4b3827e4f": 0.086243
+  }
+}

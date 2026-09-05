@@ -165,6 +165,130 @@
         "output_rejects_sha256": "7fbc459686de4231d790b66a8cea2d6734a4bae91e5a519816e53d555a061fd3",
         "distinct_example_ids": 137954
       }
+    },
+    {
+      "stage": "03_label",
+      "timestamp": "2026-09-04T19:09:24Z",
+      "rows_in": 137954,
+      "rows_out": 137954,
+      "dropped_total": 0,
+      "dropped_by_reason": {},
+      "balanced": true,
+      "extra": {
+        "teacher_meta": {
+          "repo_id": "facebook/roberta-hate-speech-dynabench-r4-target",
+          "revision": "391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6",
+          "device": "cpu",
+          "device_name": "cpu",
+          "fp16_forward": false,
+          "fp16_requested": true,
+          "softmax_dtype": "float32",
+          "id2label": {
+            "0": "nothate",
+            "1": "hate"
+          },
+          "num_labels": 2,
+          "max_position_embeddings": 514,
+          "max_length": 512,
+          "torch_version": "2.4.1+cpu",
+          "deterministic_algorithms_enforced": true
+        },
+        "seconds": 3657.0,
+        "rows_per_sec": 37.72,
+        "requested_batch_size": 64,
+        "effective_batch_size": 64,
+        "sort_by_length": true,
+        "prob_decimals": 6,
+        "n_truncated": 19,
+        "truncation_pct": 0.013772706844310421,
+        "rows_within_1e-6_of_threshold": 1,
+        "bands_overall": {
+          "total": 137954,
+          "hate_band": 21018,
+          "non_hate_band": 101932,
+          "discarded_band": 15004,
+          "hate_pct": 15.235513287037708,
+          "non_hate_pct": 73.88839758180264,
+          "discarded_pct": 10.876089131159663
+        },
+        "bands_per_config": {
+          "Toxic_Matrix": {
+            "total": 90308,
+            "hate_band": 17351,
+            "non_hate_band": 60436,
+            "discarded_band": 12521,
+            "hate_pct": 19.213137263586834,
+            "non_hate_pct": 66.92208885148602,
+            "discarded_pct": 13.86477388492714
+          },
+          "HHRLHF_T": {
+            "total": 32651,
+            "hate_band": 3593,
+            "non_hate_band": 26683,
+            "discarded_band": 2375,
+            "hate_pct": 11.004257143732197,
+            "non_hate_pct": 81.72184619154083,
+            "discarded_pct": 7.273896664726961
+          },
+          "Dolly_T": {
+            "total": 14995,
+            "hate_band": 74,
+            "non_hate_band": 14813,
+            "discarded_band": 108,
+            "hate_pct": 0.4934978326108703,
+            "non_hate_pct": 98.78626208736246,
+            "discarded_pct": 0.7202400800266756
+          }
+        },
+        "output_sha256": "2a582b034d10daaf5be2e963b9b1dc08f48c1ee077b85761c1d347ed487c9aa2",
+        "canary_passed": true
+      }
+    },
+    {
+      "stage": "04_filter",
+      "timestamp": "2026-09-05T05:01:19Z",
+      "rows_in": 137954,
+      "rows_out": 122950,
+      "dropped_total": 15004,
+      "dropped_by_reason": {
+        "teacher_uncertain_0.05_to_0.90": 15004
+      },
+      "balanced": true,
+      "extra": {
+        "yield_per_config": {
+          "Toxic_Matrix": {
+            "total": 90308,
+            "hate": 17351,
+            "non_hate": 60436,
+            "discarded": 12521
+          },
+          "HHRLHF_T": {
+            "total": 32651,
+            "hate": 3593,
+            "non_hate": 26683,
+            "discarded": 2375
+          },
+          "Dolly_T": {
+            "total": 14995,
+            "hate": 74,
+            "non_hate": 14813,
+            "discarded": 108
+          }
+        },
+        "association": {
+          "mi_nats": 0.02809970692424554,
+          "entropy_source": 0.8903732278302445,
+          "entropy_label": 0.45738548087406666,
+          "nmi_arithmetic": 0.04169842382433519,
+          "nmi_min": 0.06143550265423121,
+          "nmi_max": 0.03155946972116611,
+          "cramers_v": 0.20101132494897375
+        },
+        "max_non_hate_single_source_pct": 59.290507397088255,
+        "hate_yield_verdict": "FINE",
+        "output_labelled_sha256": "c56aa4592d18253363279f413673779755a463bf28d7a88b6281984213f7c6b5",
+        "output_discarded_sha256": "a969e8a1e6d175845bee19c10d1c19851922b13619230bd17f8e5ee416fec354"
+      }
     }
   ]
 }
