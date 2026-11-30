@@ -20,3 +20,9 @@ venv/
 # os
 .DS_Store
 Thumbs.db
+
+# graphify
+graphify-out/
+
+# native-odia fine-tuned weights (large, reproducible)
+native_odia/models/
