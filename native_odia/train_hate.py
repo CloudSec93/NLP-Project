@@ -92,6 +92,8 @@ def main() -> int:
     ap.add_argument("--warmup-frac", type=float, default=0.1)
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--class-weights", action="store_true",
+                    help="inverse-frequency class weights in the loss, from the train split")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -118,6 +120,13 @@ def main() -> int:
         MODEL, revision=REVISION, num_labels=len(LABELS),
         id2label=dict(enumerate(LABELS)), label2id={l: i for i, l in enumerate(LABELS)})
 
+    # inverse-frequency weights, normalised so they average to 1 over the classes
+    freq = Counter(r["label"] for r in train)
+    weights = torch.tensor([len(train) / (len(LABELS) * freq[l]) for l in LABELS])
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weights if args.class_weights else None)
+    if args.class_weights:
+        print("class weights:", dict(zip(LABELS, [round(w, 3) for w in weights.tolist()])))
+
     steps = args.epochs * ((len(train) + args.batch_size - 1) // args.batch_size)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = get_linear_schedule_with_warmup(opt, int(args.warmup_frac * steps), steps)
@@ -127,7 +136,8 @@ def main() -> int:
         model.train()
         losses = []
         for i, enc in enumerate(batches(train, tok, args.batch_size, args.max_len, True, rng)):
-            loss = model(**enc).loss
+            labels = enc.pop("labels")
+            loss = loss_fn(model(**enc).logits, labels)
             loss.backward()
             opt.step(); sched.step(); opt.zero_grad()
             losses.append(loss.item())
@@ -159,7 +169,10 @@ def main() -> int:
         "training_data": f"native Odia train/{FILE} only (no benchmark data mixed in)",
         "settings": {k: v for k, v in vars(args).items() if k != "run_name"} | {
             "optimizer": "AdamW", "schedule": "linear with warmup",
-            "loss": "cross-entropy, unweighted", "class_imbalance_handling": "none",
+            "loss": ("cross-entropy, inverse-frequency class weights" if args.class_weights
+                     else "cross-entropy, unweighted"),
+            "class_weights": (dict(zip(LABELS, [round(w, 4) for w in weights.tolist()]))
+                              if args.class_weights else None),
             "checkpoint_selection": "best validation macro-F1 (validation split from train)",
             "device": "cpu" if not torch.cuda.is_available() else torch.cuda.get_device_name(0),
             "torch": torch.__version__,

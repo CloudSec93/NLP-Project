@@ -60,3 +60,46 @@ oversampling, and repeated seeds to measure stability.
 
 Full numbers: `results/baseline/results.json`. Per-row predictions:
 `results/baseline/test_predictions.jsonl`.
+
+---
+
+## Run 2 — class-weighted loss, longer and stronger training
+
+Changes from run 1: inverse-frequency class weights in the loss
+(`neither 0.373`, `offensive 4.376`, `hateful 11.357`), 8 epochs instead of 3, learning
+rate 3e-5 instead of 2e-5. Everything else identical (seed 42, same validation split,
+checkpoint selected on validation macro-F1). CPU, 50.2 min.
+
+| | accuracy | macro-F1 | neither F1 | offensive F1 | hateful F1 |
+|---|---:|---:|---:|---:|---:|
+| **test** | 0.8346 | **0.4597** | 0.911 | 0.202 | 0.267 |
+| validation (best epoch 2) | | 0.6030 | | | |
+
+| class | precision | recall | support |
+|---|---:|---:|---:|
+| neither | 0.984 | 0.848 | 991 |
+| offensive | 0.120 | 0.636 | 33 |
+| hateful | 0.400 | 0.200 | 10 |
+
+Test confusion (rows = gold, cols = predicted, neither / offensive / hateful):
+
+```
+[[840, 148, 3],
+ [ 12,  21, 0],
+ [  2,   6, 2]]
+```
+
+Validation macro-F1 by epoch: 0.440, **0.603**, 0.492, 0.490, 0.528, 0.543, 0.528, 0.537.
+
+**Reading.** Test macro-F1 rose from 0.326 to 0.460 and the model now predicts every
+class. The cost is precision: 148 `neither` rows are called `offensive`, so accuracy falls
+to 83.5% and offensive precision is 12%. Training overfit: loss fell to 0.07 while
+validation peaked at epoch 2 and never recovered, so the extra epochs added nothing and
+the epoch-2 checkpoint was the one evaluated. With 10 hateful test rows, the 2 correct
+hateful predictions are not a stable estimate.
+
+**Next.** Search learning rate and imbalance handling (none / class weights /
+oversampling), ideally with 5-fold cross-validation on the train file, since the
+17-row minority validation split is too small to pick a winner reliably.
+
+Full numbers: `results/weighted_8ep_lr3e-5/results.json`.
