@@ -1,0 +1,105 @@
+# Native Odia training — hate speech (Groups 6 & 7)
+
+Fine-tuning `ai4bharat/IndicBERTv2-MLM-only` (freshly downloaded) on the native Odia
+train file only, then evaluating once on the unchanged native Odia test file.
+Three classes: `neither` / `offensive` / `hateful`. Script: `native_odia/train_hate.py`.
+
+## Data
+
+| split | rows | neither | offensive | hateful |
+|---|---:|---:|---:|---:|
+| train | 1,431 | 1,280 | 109 | 42 |
+| validation (10% of train, stratified) | 159 | 142 | 12 | 5 |
+| test (unchanged) | 1,034 | 991 | 33 | 10 |
+
+The test file is used once, after checkpoint selection. Checkpoints are selected on
+validation macro-F1 only. No benchmark (machine-translated) data is mixed in.
+
+The two minority classes are very small in test: one correct hateful prediction moves
+hateful recall by 10 points. Compare runs on the confusion matrix, not macro-F1 alone.
+
+---
+
+## Run 1 — raw baseline
+
+Plain cross-entropy, no class-imbalance handling. This is the reference point.
+
+| setting | value |
+|---|---|
+| model | `ai4bharat/IndicBERTv2-MLM-only` @ `7cecbe1d` (safetensors of `main@8598f13f`) |
+| epochs | 3 |
+| learning rate | 2e-5 (AdamW, linear schedule, 10% warmup, weight decay 0.01) |
+| batch size | 16 |
+| max length | 128 |
+| loss | cross-entropy, unweighted |
+| seed | 42 |
+| device | CPU, 21.6 min |
+
+| | accuracy | macro-F1 | neither F1 | offensive F1 | hateful F1 |
+|---|---:|---:|---:|---:|---:|
+| **test** | 0.9584 | **0.3263** | 0.979 | 0.000 | 0.000 |
+| validation | 0.8931 | 0.3145 | | | |
+
+Test confusion (rows = gold, cols = predicted, order neither / offensive / hateful):
+
+```
+[[991, 0, 0],
+ [ 33, 0, 0],
+ [ 10, 0, 0]]
+```
+
+**Reading.** The model predicts `neither` for every test row. Training loss fell each
+epoch (0.51 → 0.34 → 0.30) but validation macro-F1 never moved, so the model never
+predicted a minority class at all. The 95.8% accuracy is exactly the share of `neither`
+in the test file and says nothing about hate detection.
+
+**This can be improved.** The collapse is the textbook result of unweighted
+cross-entropy on an 89/8/3 class split with very few minority examples. Planned fixes,
+in order: class-weighted loss, longer training at a higher learning rate, minority
+oversampling, and repeated seeds to measure stability.
+
+Full numbers: `results/baseline/results.json`. Per-row predictions:
+`results/baseline/test_predictions.jsonl`.
+
+---
+
+## Run 2 — class-weighted loss, longer and stronger training
+
+Changes from run 1: inverse-frequency class weights in the loss
+(`neither 0.373`, `offensive 4.376`, `hateful 11.357`), 8 epochs instead of 3, learning
+rate 3e-5 instead of 2e-5. Everything else identical (seed 42, same validation split,
+checkpoint selected on validation macro-F1). CPU, 50.2 min.
+
+| | accuracy | macro-F1 | neither F1 | offensive F1 | hateful F1 |
+|---|---:|---:|---:|---:|---:|
+| **test** | 0.8346 | **0.4597** | 0.911 | 0.202 | 0.267 |
+| validation (best epoch 2) | | 0.6030 | | | |
+
+| class | precision | recall | support |
+|---|---:|---:|---:|
+| neither | 0.984 | 0.848 | 991 |
+| offensive | 0.120 | 0.636 | 33 |
+| hateful | 0.400 | 0.200 | 10 |
+
+Test confusion (rows = gold, cols = predicted, neither / offensive / hateful):
+
+```
+[[840, 148, 3],
+ [ 12,  21, 0],
+ [  2,   6, 2]]
+```
+
+Validation macro-F1 by epoch: 0.440, **0.603**, 0.492, 0.490, 0.528, 0.543, 0.528, 0.537.
+
+**Reading.** Test macro-F1 rose from 0.326 to 0.460 and the model now predicts every
+class. The cost is precision: 148 `neither` rows are called `offensive`, so accuracy falls
+to 83.5% and offensive precision is 12%. Training overfit: loss fell to 0.07 while
+validation peaked at epoch 2 and never recovered, so the extra epochs added nothing and
+the epoch-2 checkpoint was the one evaluated. With 10 hateful test rows, the 2 correct
+hateful predictions are not a stable estimate.
+
+**Next.** Search learning rate and imbalance handling (none / class weights /
+oversampling), ideally with 5-fold cross-validation on the train file, since the
+17-row minority validation split is too small to pick a winner reliably.
+
+Full numbers: `results/weighted_8ep_lr3e-5/results.json`.
