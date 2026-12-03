@@ -103,3 +103,31 @@ oversampling), ideally with 5-fold cross-validation on the train file, since the
 17-row minority validation split is too small to pick a winner reliably.
 
 Full numbers: `results/weighted_8ep_lr3e-5/results.json`.
+
+---
+
+## Task 3 — same training settings as Task 1 (branch `task3-same-settings`)
+
+Instruction: retain the Task 1 preprocessing, learning rate, batch size, epochs, maximum
+sequence length, seed, optimizer and checkpoint-selection metric; only the training data
+changes to the Native Odia file, with validation carved from the native train pool only and
+the native test set unchanged.
+
+The Task 1 student-training settings are not recorded in this repository (it only built the
+dataset), so the first native run's settings (`1f6c003`) are used as the stand-in for them:
+AdamW (weight decay 0.01), lr 2e-5, linear schedule with 10% warmup, batch size 16,
+3 epochs, max length 128, seed 42, unweighted cross-entropy, best validation macro-F1.
+**To be confirmed against the actual Task 1 settings.**
+
+| | accuracy | macro-F1 | neither F1 | offensive F1 | hateful F1 |
+|---|---:|---:|---:|---:|---:|
+| **test** | 0.9584 | **0.3263** | 0.979 | 0.000 | 0.000 |
+| validation | 0.8931 | 0.3145 | | | |
+
+Test confusion: `[[991,0,0],[33,0,0],[10,0,0]]`. Validation macro-F1 was 0.3145 in all
+three epochs; epoch 1 was selected. CPU, 25.2 min.
+
+Identical to the first baseline run (same test macro-F1 to the last digit), so the run
+reproduces deterministically on CPU. The model predicts `neither` for every row.
+
+Full numbers: `results/task3_same_settings/results.json`.
