@@ -27,8 +27,11 @@ import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.textnorm import normalise_for_dedup  # NFC + zero-width stripped + whitespace collapsed
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Native Odia Annotated Data-20261130T084610Z-1-001" / "Native Odia Annotated Data"
 FILE = "05_hate_speech_groups_6_7.jsonl"
@@ -37,6 +40,7 @@ MODEL = "ai4bharat/IndicBERTv2-MLM-only"
 # on top of main @ 8598f13f - the same weights. main ships only pytorch_model.bin,
 # which transformers refuses to torch.load on torch < 2.6 (CVE-2025-32434).
 REVISION = "7cecbe1d2e6b75cbf75f32deb0bfb232783329b2"
+AMP = False  # set from --amp in main()
 LABELS = ["neither", "offensive", "hateful"]
 
 
@@ -54,7 +58,7 @@ def batches(rows, tok, bs, max_len, shuffle, rng):
         enc = tok([r["text"] for r in chunk], truncation=True, max_length=max_len,
                   padding=True, return_tensors="pt")
         enc["labels"] = torch.tensor([LABELS.index(r["label"]) for r in chunk])
-        yield enc
+        yield enc.to(DEVICE)
 
 
 @torch.no_grad()
@@ -63,7 +67,8 @@ def predict(model, rows, tok, bs, max_len):
     out = []
     for enc in batches(rows, tok, bs, max_len, False, None):
         enc.pop("labels")
-        out.extend(model(**enc).logits.argmax(-1).tolist())
+        with torch.autocast("cuda", dtype=torch.float16, enabled=AMP):
+            out.extend(model(**enc).logits.argmax(-1).tolist())
     return out
 
 
@@ -92,9 +97,17 @@ def main() -> int:
     ap.add_argument("--warmup-frac", type=float, default=0.1)
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--normalise", action="store_true",
+                    help="Task 1 normalise_text: NFC, zero-width removed, whitespace collapsed")
+    ap.add_argument("--max-grad-norm", type=float, default=None,
+                    help="gradient clipping max norm (Task 1 used 1.0)")
+    ap.add_argument("--amp", action="store_true",
+                    help="mixed precision (fp16 autocast + loss scaling) on the GPU, as in Task 1")
     ap.add_argument("--class-weights", action="store_true",
                     help="inverse-frequency class weights in the loss, from the train split")
     args = ap.parse_args()
+    global AMP
+    AMP = args.amp and DEVICE.type == "cuda"
     sys.stdout.reconfigure(encoding="utf-8")
 
     random.seed(args.seed)
@@ -107,6 +120,9 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     train_all, test = load("train"), load("test")
+    if args.normalise:  # same preprocessing on train, validation and test text
+        for r in train_all + test:
+            r["text"] = normalise_for_dedup(r["text"])
     # validation comes from TRAIN only, stratified; the test file is not touched until the end
     train, val = train_test_split(train_all, test_size=args.val_frac, random_state=args.seed,
                                   stratify=[r["label"] for r in train_all])
@@ -127,6 +143,10 @@ def main() -> int:
     if args.class_weights:
         print("class weights:", dict(zip(LABELS, [round(w, 3) for w in weights.tolist()])))
 
+    model.to(DEVICE)
+    weights = weights.to(DEVICE)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weights if args.class_weights else None)
+    scaler = torch.cuda.amp.GradScaler(enabled=AMP)
     steps = args.epochs * ((len(train) + args.batch_size - 1) // args.batch_size)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = get_linear_schedule_with_warmup(opt, int(args.warmup_frac * steps), steps)
@@ -137,9 +157,14 @@ def main() -> int:
         losses = []
         for i, enc in enumerate(batches(train, tok, args.batch_size, args.max_len, True, rng)):
             labels = enc.pop("labels")
-            loss = loss_fn(model(**enc).logits, labels)
-            loss.backward()
-            opt.step(); sched.step(); opt.zero_grad()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=AMP):
+                logits = model(**enc).logits
+            loss = loss_fn(logits.float(), labels)
+            scaler.scale(loss).backward()
+            if args.max_grad_norm:
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), args.max_grad_norm)
+            scaler.step(opt); scaler.update(); sched.step(); opt.zero_grad()
             losses.append(loss.item())
             if i % 20 == 0:
                 print(f"  epoch {epoch} step {i} loss {np.mean(losses[-20:]):.4f}  "
@@ -155,7 +180,7 @@ def main() -> int:
             tok.save_pretrained(model_dir)
 
     # single evaluation of the selected checkpoint on the unchanged test file
-    model = AutoModelForSequenceClassification.from_pretrained(model_dir)
+    model = AutoModelForSequenceClassification.from_pretrained(model_dir).to(DEVICE)
     best_epoch = max(history, key=lambda h: h["val_macro_f1"])["epoch"]
     val_pred = predict(model, val, tok, args.batch_size, args.max_len)
     test_pred = predict(model, test, tok, args.batch_size, args.max_len)
@@ -168,13 +193,16 @@ def main() -> int:
         "model_revision": REVISION,
         "training_data": f"native Odia train/{FILE} only (no benchmark data mixed in)",
         "settings": {k: v for k, v in vars(args).items() if k != "run_name"} | {
+            "preprocessing": "normalise_text (NFC, zero-width removed, whitespace collapsed)" if args.normalise else "raw text",
+            "gradient_clipping_max_norm": args.max_grad_norm,
             "optimizer": "AdamW", "schedule": "linear with warmup",
             "loss": ("cross-entropy, inverse-frequency class weights" if args.class_weights
                      else "cross-entropy, unweighted"),
             "class_weights": (dict(zip(LABELS, [round(w, 4) for w in weights.tolist()]))
                               if args.class_weights else None),
             "checkpoint_selection": "best validation macro-F1 (validation split from train)",
-            "device": "cpu" if not torch.cuda.is_available() else torch.cuda.get_device_name(0),
+            "device": torch.cuda.get_device_name(0) if DEVICE.type == "cuda" else "cpu",
+            "mixed_precision": AMP,
             "torch": torch.__version__,
         },
         "counts": counts,

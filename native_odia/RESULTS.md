@@ -131,3 +131,45 @@ Identical to the first baseline run (same test macro-F1 to the last digit), so t
 reproduces deterministically on CPU. The model predicts `neither` for every row.
 
 Full numbers: `results/task3_same_settings/results.json`.
+
+---
+
+## Task 3 — matched to the actual Task 1 settings (branch `task3-task1-settings`)
+
+The Task 1 configuration was supplied (`task1/config.yaml` and its training logs). The
+earlier Task 3 run differed from it in batch size, max sequence length, preprocessing and
+gradient clipping. This run matches all of them; only the training data is the native file.
+
+| setting | Task 1 | this run |
+|---|---|---|
+| learning rate | 2e-5 | 2e-5 |
+| epochs | 3 | 3 |
+| seed | 42 | 42 |
+| optimiser | AdamW, weight decay 0.01 | same |
+| schedule | linear, 10% warmup | same |
+| checkpoint choice | best validation macro-F1 | same |
+| batch size | 32 | **32** |
+| max sequence length | 256 | **256** |
+| preprocessing | `normalise_text` (NFC, zero-width removed, whitespace collapsed) | **same, on train/val/test text** |
+| gradient clipping | max norm 1.0 | **1.0** |
+| precision | mixed precision, GPU | **mixed precision, GTX 1650** |
+
+Loss is plain unweighted cross-entropy, as in Task 1. Validation is a stratified 10% of the
+native train file; the native test file is unchanged.
+
+| | accuracy | macro-F1 | neither F1 | offensive F1 | hateful F1 |
+|---|---:|---:|---:|---:|---:|
+| **test** | 0.9584 | **0.3263** | 0.979 | 0.000 | 0.000 |
+| validation | 0.8931 | 0.3145 | | | |
+
+Test confusion: `[[991,0,0],[33,0,0],[10,0,0]]`. Validation macro-F1 was 0.3145 in all
+three epochs; epoch 1 selected. 13.6 min on the GPU.
+
+**Reading.** Matching the Task 1 settings does not change the outcome: the model still
+predicts `neither` for every test row and the scores are identical to the earlier runs
+with different batch size, length, preprocessing and clipping. The collapse comes from the
+class imbalance in the native data (89/8/3), not from those settings. Run 2 (class
+weights) is the only change so far that moved the result, and it is not a Task 1-matched
+setting.
+
+Full numbers: `results/task3_task1_matched/results.json`.
