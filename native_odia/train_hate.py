@@ -76,14 +76,14 @@ def predict(model, rows, tok, bs, max_len):
 
 def metrics(rows, pred) -> dict:
     gold = [LABELS.index(r["label"]) for r in rows]
-    rep = classification_report(gold, pred, labels=[0, 1, 2], target_names=LABELS,
+    rep = classification_report(gold, pred, labels=list(range(len(LABELS))), target_names=LABELS,
                                 output_dict=True, zero_division=0)
     return {
         "n": len(rows),
         "accuracy": accuracy_score(gold, pred),
-        "macro_f1": f1_score(gold, pred, labels=[0, 1, 2], average="macro", zero_division=0),
+        "macro_f1": f1_score(gold, pred, labels=list(range(len(LABELS))), average="macro", zero_division=0),
         "per_class": {k: rep[k] for k in LABELS},
-        "confusion_matrix_rows_gold_cols_pred": confusion_matrix(gold, pred, labels=[0, 1, 2]).tolist(),
+        "confusion_matrix_rows_gold_cols_pred": confusion_matrix(gold, pred, labels=list(range(len(LABELS)))).tolist(),
         "pred_distribution": dict(Counter(LABELS[p] for p in pred)),
     }
 
@@ -105,6 +105,9 @@ def main() -> int:
                     help="gradient clipping max norm (Task 1 used 1.0)")
     ap.add_argument("--amp", action="store_true",
                     help="mixed precision (fp16 autocast + loss scaling) on the GPU, as in Task 1")
+    ap.add_argument("--binary", choices=["offensive_is_hate", "hateful_only"], default=None,
+                    help="collapse the 3 native labels to hate / no_hate. offensive_is_hate: "
+                         "offensive+hateful -> hate. hateful_only: only hateful -> hate")
     ap.add_argument("--class-weights", action="store_true",
                     help="inverse-frequency class weights in the loss, from the train split")
     args = ap.parse_args()
@@ -121,7 +124,13 @@ def main() -> int:
     model_dir = ROOT / "native_odia" / "models" / args.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    global LABELS
     train_all, test = load("train"), load("test")
+    if args.binary:
+        pos = {"hateful"} if args.binary == "hateful_only" else {"offensive", "hateful"}
+        LABELS = ["no_hate", "hate"]
+        for r in train_all + test:
+            r["label"] = "hate" if r["label"] in pos else "no_hate"
     if args.normalise:  # same preprocessing on train, validation and test text
         for r in train_all + test:
             r["text"] = normalise_for_dedup(r["text"])
@@ -190,7 +199,8 @@ def main() -> int:
     result = {
         "run_name": args.run_name,
         "group": "6 & 7",
-        "task": "hate speech detection (3-class: neither / offensive / hateful)",
+        "task": ("hate speech detection, binary (" + args.binary + ")" if args.binary
+                 else "hate speech detection (3-class: neither / offensive / hateful)"),
         "model": MODEL,
         "model_revision": REVISION,
         "training_data": f"native Odia train/{FILE} only (no benchmark data mixed in)",
