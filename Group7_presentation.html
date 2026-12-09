@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group 7: Hate speech in real Odia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Odia:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#1d2b64; --night:#111a44; --saffron:#f4b41a; --sindoor:#e0402f;
+  --shell:#f6efe0; --leaf:#3fbf86; --mist:#8f9ac8;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--shell);
+  font-family:"Anek Odia","Noto Sans Oriya",system-ui,sans-serif;font-variation-settings:"wdth" 100}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;padding:7vh 7vw;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility .6s;
+  background:radial-gradient(120% 90% at 80% 10%, #263a85 0%, var(--indigo) 45%, var(--night) 100%)}
+.slide.active{opacity:1;visibility:visible}
+h1,h2{font-weight:800;letter-spacing:-.01em;line-height:1.02;font-variation-settings:"wdth" 118}
+h1{font-size:clamp(2.4rem,5.6vw,5.6rem)}
+h2{font-size:clamp(2rem,4.2vw,4rem);max-width:22ch;margin-bottom:4vh}
+p,li{font-size:clamp(1.05rem,1.6vw,1.6rem);line-height:1.45;max-width:60ch}
+.muted{color:var(--mist)}
+.sa{color:var(--saffron)} .red{color:var(--sindoor)} .grn{color:var(--leaf)}
+/* step reveal */
+.f{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.f.on{opacity:1;transform:none}
+
+/* progress + hint */
+.bar{position:fixed;left:0;bottom:0;height:4px;background:var(--saffron);transition:width .5s var(--ease);z-index:5}
+.hint{position:fixed;right:2vw;bottom:2vh;font-size:.85rem;color:var(--mist);z-index:5;opacity:.7}
+.notes{position:fixed;left:2vw;right:2vw;bottom:3vh;background:rgba(10,14,40,.94);border:1px solid #3a4a9a;
+  border-radius:14px;padding:1.2rem 1.5rem;font-size:1.05rem;line-height:1.5;z-index:6;display:none;max-height:40vh;overflow:auto}
+.notes.show{display:block}
+.notes b{color:var(--saffron)}
+
+/* HERO */
+#hero{align-items:center;text-align:center}
+.floaters{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.floaters span{position:absolute;white-space:nowrap;color:#5d6bb0;opacity:.35;font-size:1.1rem;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110vh)}to{transform:translateY(-20vh)}}
+.comment{position:relative;background:var(--shell);color:var(--night);border-radius:18px;padding:2.2rem 3rem 1.6rem;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);max-width:min(720px,86vw)}
+.comment .od{font-size:clamp(2.4rem,5vw,4.4rem);font-weight:700;line-height:1.2}
+.comment .tr{font-size:1.2rem;color:#4b557f;margin-top:.4rem}
+.comment .who{position:absolute;top:-14px;left:24px;background:var(--saffron);color:var(--night);font-weight:700;
+  border-radius:99px;padding:.2rem .9rem;font-size:.9rem}
+.stamp{position:absolute;right:-40px;bottom:-46px;border:6px solid var(--sindoor);color:var(--sindoor);
+  font-weight:800;font-size:clamp(1.6rem,3vw,2.8rem);padding:.3rem 1.1rem;border-radius:10px;background:rgba(246,239,224,.85);
+  transform:rotate(-12deg) scale(4);opacity:0;font-variation-settings:"wdth" 125;line-height:1.05;text-align:center}
+.stamp small{display:block;font-size:.45em;font-weight:700}
+.stamp.on{animation:slam .45s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes slam{to{transform:rotate(-12deg) scale(1);opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.herotitle{margin-top:10vh}
+.herotitle h1{max-width:20ch;margin:0 auto}
+.herotitle p{margin:1.4rem auto 0;color:var(--mist)}
+
+/* PIPELINE */
+.pipe{display:flex;gap:1.2vw;align-items:stretch;flex-wrap:wrap;margin-bottom:5vh}
+.node{flex:1 1 180px;background:rgba(255,255,255,.06);border:1px solid #3a4a9a;border-radius:16px;padding:1.2rem;position:relative}
+.node .big{font-size:1.5rem;font-weight:700;margin-bottom:.3rem}
+.node p{font-size:1rem}
+.node.f:not(:last-child)::after{content:"";position:absolute;right:-1.2vw;top:50%;width:1.2vw;height:2px;background:var(--saffron)}
+.funnel{display:grid;gap:.7rem;max-width:900px}
+.frow{display:grid;grid-template-columns:15rem 1fr;align-items:center;gap:1rem;font-size:1.1rem}
+.ftrack{height:30px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden}
+.ffill{height:100%;width:0;background:linear-gradient(90deg,var(--saffron),#f7cf63);border-radius:8px;
+  transition:width 1.2s var(--ease);display:flex;align-items:center;justify-content:flex-end;padding-right:.6rem;
+  color:var(--night);font-weight:700;font-size:1rem;white-space:nowrap}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.step{border-top:3px solid var(--saffron);padding-top:1.2rem}
+.step .n{font-size:4rem;font-weight:800;color:var(--saffron);line-height:1;font-variation-settings:"wdth" 125}
+.step h3{font-size:1.6rem;margin:.6rem 0}
+.step p{font-size:1.15rem;color:#d7d3e6}
+
+/* DOT GRID */
+.gridwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:4vw;align-items:center}
+.dots{display:grid;grid-template-columns:repeat(47,1fr);gap:3px;width:100%}
+.dot{aspect-ratio:1;border-radius:50%;background:#34418a;transform:scale(0);transition:transform .5s var(--ease),background .4s,box-shadow .4s,opacity .4s}
+.dots.in .dot{transform:scale(1)}
+.dot.rom{background:#a38535}
+.dot.hate{background:var(--sindoor);box-shadow:0 0 10px var(--sindoor);transform:scale(1.6)!important}
+.dot.ring{background:transparent;box-shadow:inset 0 0 0 2px var(--sindoor);transform:scale(1.5)!important}
+.dot.flag{background:var(--sindoor);box-shadow:0 0 8px var(--sindoor)}
+.dot.ok{background:var(--leaf);box-shadow:0 0 12px var(--leaf);transform:scale(1.7)!important}
+.dot.fade{opacity:.25}
+.side .big{font-size:clamp(3.5rem,8vw,7.5rem);font-weight:800;line-height:.95;font-variation-settings:"wdth" 125}
+.side p{margin-top:.6rem}
+.side .cap{margin-top:2.2rem}
+.alarm{width:70px;height:70px;border-radius:50%;background:#2a3577;border:4px solid #4d5aa3;margin-bottom:1.2rem;position:relative}
+.alarm::after{content:"";position:absolute;inset:18px;border-radius:50%;background:#3b4688}
+.alarm.ring::after{background:var(--sindoor);animation:blink .35s steps(2) infinite;box-shadow:0 0 30px var(--sindoor)}
+@keyframes blink{50%{opacity:.2}}
+
+/* SCOREBOARD */
+.board{display:grid;gap:3.2vh;max-width:1100px;position:relative}
+.srow{display:grid;grid-template-columns:16rem 1fr 7rem;gap:1.2rem;align-items:center}
+.srow .lbl{font-size:1.2rem;line-height:1.2}
+.srow .lbl small{display:block;color:var(--mist);font-size:.9rem}
+.strack{height:46px;background:rgba(255,255,255,.06);border-radius:10px;position:relative}
+.sfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;transition:width 1.6s var(--ease)}
+.sval{font-size:2.4rem;font-weight:800;text-align:right;font-variation-settings:"wdth" 120}
+.target{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--shell);left:90.94%}
+.target span{position:absolute;top:-1.6rem;left:50%;transform:translateX(-50%);font-size:.85rem;white-space:nowrap;color:var(--shell)}
+.lazy{position:absolute;top:-10px;bottom:-10px;left:calc(16rem + 1.2rem);right:calc(7rem + 1.2rem);pointer-events:none}
+.lazy i{position:absolute;left:49.76%;top:0;bottom:0;border-left:3px dashed var(--saffron)}
+.lazy span{position:absolute;left:calc(49.76% + 10px);bottom:-2.4rem;color:var(--saffron);font-size:1rem;white-space:nowrap}
+
+/* PATTERNS */
+.pats{display:grid;gap:.75rem;max-width:1100px}
+.prow{display:grid;grid-template-columns:23rem 1fr;gap:1rem;align-items:center;font-size:1.1rem}
+.ptrack{height:28px}
+.pfill{height:100%;width:0;border-radius:6px;transition:width 1s var(--ease);display:flex;align-items:center;padding-left:.6rem;font-weight:700;color:var(--night)}
+.pfill.fa{background:var(--saffron)} .pfill.mi{background:var(--sindoor);color:var(--shell)} .pfill.de{background:var(--mist)}
+.legend{display:flex;gap:1.6rem;margin-top:1.6rem;font-size:1rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:.4rem;vertical-align:-2px}
+
+/* GAME */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;perspective:1400px}
+.card{height:min(30vh,240px);position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.card>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;justify-content:space-between}
+.front{background:var(--shell);color:var(--night)}
+.front .t{font-size:clamp(1.15rem,1.8vw,1.7rem);font-weight:700;line-height:1.25}
+.front .m{font-size:.95rem;color:#4b557f}
+.back{transform:rotateY(180deg);text-align:center;justify-content:center!important}
+.back .v{font-size:clamp(2rem,3.6vw,3.2rem);font-weight:800;font-variation-settings:"wdth" 125}
+.back .s{font-size:1.05rem;margin-top:.4rem}
+.back.wrong{background:var(--sindoor)} .back.right{background:var(--leaf);color:var(--night)}
+
+/* FIX */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:4vw;max-width:1100px}
+.versus .big{font-size:clamp(4rem,10vw,9rem);font-weight:800;line-height:.9;font-variation-settings:"wdth" 125}
+.list{list-style:none;display:grid;gap:1.6vh}
+.list li{padding-left:1.6rem;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:.55em;width:.6rem;height:.6rem;border-radius:50%;background:var(--saffron)}
+#end h1{max-width:18ch}
+@media (max-width:800px){
+  .gridwrap,.versus,.steps{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .srow{grid-template-columns:8rem 1fr 4.5rem} .lazy{left:calc(8rem + 1.2rem);right:calc(4.5rem + 1.2rem)}
+  .prow{grid-template-columns:10rem 1fr;font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .stamp.on{transform:rotate(-12deg);opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 HERO -->
+<section class="slide" id="hero" data-steps="2"
+ data-notes="Start quietly. Read the comment out loud: 'Odia bhasha bhari badhia', which means the Odia language is wonderful. <b>Press →</b>: our model stamps it HATE, 91% sure. Let the room laugh. <b>Press →</b>: that's our project. We trained a hate-speech detector the standard way, on Odia that was machine-translated from English, then tested it on real Odia written by real people.">
+  <div class="floaters" aria-hidden="true"></div>
+  <div class="comment">
+    <span class="who">A real YouTube comment</span>
+    <div class="od">ଓଡ଼ିଆ ଭାଷା ଭାରି ବଢ଼ିଆ</div>
+    <div class="tr">“The Odia language is wonderful.”</div>
+    <div class="stamp" data-f="1">HATE<small>91% sure</small></div>
+  </div>
+  <div class="herotitle f" data-f="2">
+    <h1>We taught a model to spot hate in Odia. Then we showed it real Odia.</h1>
+    <p>Group 7, hate-speech detection. DTSC422 OdiaEval.</p>
+  </div>
+</section>
+
+<!-- 2 PLAN -->
+<section class="slide" id="plan" data-steps="3"
+ data-notes="Every group in the class follows the same three steps. <b>Step 1</b>: copy a published experiment and get the same score. <b>Step 2</b>: take that exact model, change nothing, and test it on real Odia. The drop is the 'translationese gap', the part of the score that came from translated text, not real skill. <b>Step 3</b>: train a brand-new model on real Odia only and see if it does better.">
+  <h2>Three steps, one question: is the model good at Odia, or just at translated Odia?</h2>
+  <div class="steps">
+    <div class="step f" data-f="1"><div class="n">1</div><h3>Copy the paper</h3><p>Train on machine-translated Odia, the way the published paper did. Match its score.</p></div>
+    <div class="step f" data-f="2"><div class="n">2</div><h3>Meet real Odia</h3><p>Same model, nothing changed. Test it on comments written by real Odia speakers.</p></div>
+    <div class="step f" data-f="3"><div class="n">3</div><h3>Learn from real Odia</h3><p>Start fresh. Train only on real Odia comments and test again.</p></div>
+  </div>
+</section>
+
+<!-- 3 TRAINING DATA -->
+<section class="slide" id="data" data-steps="5"
+ data-notes="Where the training data came from. There is no Odia hate-speech dataset, so the method is: take English chatbot prompts that were machine-translated into Odia (a dataset called IndicAlign), and let an English hate-speech model label the English side. That label is copied onto the Odia sentence. <b>No human wrote or checked any of it.</b> Then we cleaned it: 138 thousand rows down to 37 thousand, half hate and half not.">
+  <h2>Our training data: no human wrote it, and no human labelled it</h2>
+  <div class="pipe">
+    <div class="node f" data-f="1"><div class="big">English prompts</div><p>Chatbot requests, many of them toxic on purpose</p></div>
+    <div class="node f" data-f="1"><div class="big">Machine translator</div><p>Turns them into Odia</p></div>
+    <div class="node f" data-f="1"><div class="big">English hate detector</div><p>Reads the English and labels it</p></div>
+    <div class="node f" data-f="1"><div class="big sa">Odia + label</div><p>The label is copied onto the Odia</p></div>
+  </div>
+  <div class="funnel">
+    <div class="frow f" data-f="2"><span>Translated prompts</span><div class="ftrack"><div class="ffill" data-w="100">138,032</div></div></div>
+    <div class="frow f" data-f="3"><span>Detector was sure either way</span><div class="ftrack"><div class="ffill" data-w="89">122,950</div></div></div>
+    <div class="frow f" data-f="4"><span>Duplicates removed</span><div class="ftrack"><div class="ffill" data-w="75">103,353</div></div></div>
+    <div class="frow f" data-f="5"><span>Balanced 50/50, final set</span><div class="ftrack"><div class="ffill" data-w="27">37,272</div></div></div>
+  </div>
+</section>
+
+<!-- 4 REAL TEST -->
+<section class="slide" id="real" data-steps="2"
+ data-notes="This is the real test set. Every dot is one real YouTube comment, 1,034 in total, labelled by a person. <b>Press →</b>: the gold dots are comments typed in English letters, like 'bahut sundar voice'. That's 86% of them. Our model only ever saw Odia script. <b>Press →</b>: these 10 red dots are the only hateful comments. Ten out of 1,034. Remember that, because it explains everything that follows.">
+  <div class="gridwrap">
+    <div class="dots" data-grid="real"></div>
+    <div class="side">
+      <div class="big">1,034</div><p>real YouTube comments, each one checked by a person</p>
+      <div class="cap f" data-f="1"><div class="big sa" style="font-size:clamp(2.6rem,5vw,4.6rem)">86%</div><p>are Odia typed in English letters. Our model only ever saw Odia script.</p></div>
+      <div class="cap f" data-f="2"><div class="big red" style="font-size:clamp(2.6rem,5vw,4.6rem)">10</div><p>are hateful. That's under 1%. In training, half the examples were hate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 SCOREBOARD -->
+<section class="slide" id="score" data-steps="4"
+ data-notes="The three numbers. The score is macro-F1, out of 100. It rewards a model for getting both classes right, hate and not-hate. <b>Step 1</b>: 89.68. The paper got 90.94, we're within 1.3 points, so the copy worked. <b>Step 2</b>: same model on real Odia: 49.83. <b>Step 3</b>: model trained on real Odia: 49.76. <b>Press →</b> for the dashed line: a lazy model that just says 'not hate' to everything also scores 49.76. So both real-Odia numbers are no better than doing nothing.">
+  <h2>The three numbers</h2>
+  <div class="board">
+    <div class="srow f" data-f="1"><div class="lbl">Step 1<small>translated test set</small></div>
+      <div class="strack"><div class="sfill" style="background:var(--leaf)" data-w="89.68"></div><div class="target"><span>paper: 90.94</span></div></div>
+      <div class="sval grn" data-count="89.68">0</div></div>
+    <div class="srow f" data-f="2"><div class="lbl">Step 2<small>same model, real Odia</small></div>
+      <div class="strack"><div class="sfill" style="background:var(--sindoor)" data-w="49.83"></div></div>
+      <div class="sval red" data-count="49.83">0</div></div>
+    <div class="srow f" data-f="3"><div class="lbl">Step 3<small>trained on real Odia</small></div>
+      <div class="strack"><div class="sfill" style="background:var(--sindoor)" data-w="49.76"></div></div>
+      <div class="sval red" data-count="49.76">0</div></div>
+    <div class="lazy f" data-f="4"><i></i><span>A model that always says “not hate” scores 49.76</span></div>
+  </div>
+</section>
+
+<!-- 6 STEP 2 GRID -->
+<section class="slide" id="s2" data-steps="2"
+ data-notes="What's hiding inside 49.83. Same 1,034 comments. <b>Press →</b>: every red dot is a comment the Step 2 model called HATE. It goes off 122 times. <b>Press →</b>: only these 4 green ones are actually hateful. It's a smoke alarm that goes off whenever you make toast, and still sleeps through most real fires: it missed 6 of the 10.">
+  <div class="gridwrap">
+    <div class="dots" data-grid="s2"></div>
+    <div class="side">
+      <div class="alarm"></div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);margin-bottom:1rem">Step 2: the alarm that never stops</h2>
+      <div class="f" data-f="1"><div class="big red" data-count="122" data-int>0</div><p>comments flagged as hate</p></div>
+      <div class="cap f" data-f="2"><div class="big grn">4</div><p>of them were actually hateful. It also missed 6 of the 10 real ones.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 STEP 3 GRID -->
+<section class="slide" id="s3" data-steps="1"
+ data-notes="Step 3, the model trained only on real Odia. It went completely silent: it says 'not hate' to every single comment. That's why accuracy looks like 99%, since 99% of comments really are fine. But it found zero of the 10. Why? Only <b>42 hateful examples</b> to learn from, out of 1,431. It learned that the safest bet is to always say no.">
+  <div class="gridwrap">
+    <div class="dots" data-grid="s3"></div>
+    <div class="side">
+      <div class="alarm"></div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);margin-bottom:1rem">Step 3: the alarm with no battery</h2>
+      <div class="big">0</div><p>comments flagged. It says “not hate” to everything.</p>
+      <div class="cap f" data-f="1"><div class="big sa">42</div><p>hateful comments were all it had to learn from, out of 1,431. Saying “no” every time was its safest bet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 GAME -->
+<section class="slide" id="game" data-steps="6"
+ data-notes="Audience game. For each card, ask the room: hate or not? Then <b>press →</b> (or click the card) to show what the Step 2 model said. Red means the model got it wrong. Translations are ours.">
+  <h2 style="margin-bottom:3vh">Your turn. Hate or not? Then see what the model said.</h2>
+  <div class="cards">
+    <div class="card"><div class="front"><div class="t">ଓଡ଼ିଆ ଭାଷା ଭାରି ବଢ଼ିଆ</div><div class="m">“The Odia language is wonderful.”</div></div><div class="back wrong"><div class="v">HATE</div><div class="s">91% sure. Wrong.</div></div></div>
+    <div class="card"><div class="front"><div class="t">Really bro bahut sundar voice tamor 🙏</div><div class="m">“Really bro, your voice is so beautiful.”</div></div><div class="back wrong"><div class="v">HATE</div><div class="s">69% sure. Wrong.</div></div></div>
+    <div class="card"><div class="front"><div class="t">ତମେ ମା ନୁହ ଜଣେ ଦେବୀ</div><div class="m">“You are not just a mother, you are a goddess.”</div></div><div class="back wrong"><div class="v">HATE</div><div class="s">87% sure. Wrong.</div></div></div>
+    <div class="card"><div class="front"><div class="t">Thats the besuty of hinduism ❤</div><div class="m">Written in English.</div></div><div class="back wrong"><div class="v">HATE</div><div class="s">90% sure. Wrong.</div></div></div>
+    <div class="card"><div class="front"><div class="t">Mora dam achi mu sabu utara kahi deli 🎉🎉</div><div class="m">“I've got the guts, I answered every question!”</div></div><div class="back wrong"><div class="v">HATE</div><div class="s">76% sure. Wrong.</div></div></div>
+    <div class="card"><div class="front"><div class="t">ମରିବ ଆସିଗଲା ସମୟ</div><div class="m">“The time to die has come.” Labelled hateful.</div></div><div class="back wrong"><div class="v">NOT HATE</div><div class="s">Missed a real threat.</div></div></div>
+  </div>
+</section>
+
+<!-- 9 PATTERNS -->
+<section class="slide" id="pats" data-steps="1"
+ data-notes="We read 30 of the Step 2 model's mistakes by hand and sorted them by why they happened. The two biggest: it panics at religious words like Jagannath or bhajan, and at any mention of a place or community, like Odia, Assam or Bengal, <b>even when the comment is praising them</b>. That's a known weakness of the English detector that made our training labels; the model copied it. It also panics at friendly Odia typed in English letters. The misses are real Odia insults and swear words that never appear in translated English. <b>Press →</b> for the takeaway.">
+  <h2 style="margin-bottom:3vh">We read 30 of its mistakes by hand. Here's why it went wrong.</h2>
+  <div class="pats">
+    <div class="prow"><span>Mentions a place or community</span><div class="ptrack"><div class="pfill fa" data-w="6">6</div></div></div>
+    <div class="prow"><span>Religious words: Jagannath, bhajan</span><div class="ptrack"><div class="pfill fa" data-w="5">5</div></div></div>
+    <div class="prow"><span>Friendly Odia in English letters</span><div class="ptrack"><div class="pfill fa" data-w="5">5</div></div></div>
+    <div class="prow"><span>Friendly Odia-script comment</span><div class="ptrack"><div class="pfill fa" data-w="3">3</div></div></div>
+    <div class="prow"><span>Jokes and boasting</span><div class="ptrack"><div class="pfill fa" data-w="3">3</div></div></div>
+    <div class="prow"><span>Real hate in local swear words</span><div class="ptrack"><div class="pfill mi" data-w="3">3</div></div></div>
+    <div class="prow"><span>Real hate that's implied, or in English</span><div class="ptrack"><div class="pfill mi" data-w="2">2</div></div></div>
+    <div class="prow"><span>The label itself looks debatable</span><div class="ptrack"><div class="pfill de" data-w="3">3</div></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--saffron)"></i>false alarm on a harmless comment</span><span><i style="background:var(--sindoor)"></i>missed real hate</span><span><i style="background:var(--mist)"></i>arguable</span></div>
+  <p class="f" data-f="1" style="margin-top:3vh;font-size:clamp(1.2rem,2vw,1.9rem)"><span class="sa">11 of 30</span> mistakes are the model reacting to a religion or a place being mentioned, not to hate.</p>
+</section>
+
+<!-- 10 FIX -->
+<section class="slide" id="fix" data-steps="2"
+ data-notes="Does real Odia data fix this? The Step 3 binary model can't tell us since it never says hate. So we used our other Step 3 run: three labels (neither, offensive, hateful) with extra weight on the rare classes, trained only on real Odia. On the same 30 mistakes it gets <b>23 right</b>. It fixes every single place-or-community and English-letters mistake. What it still can't do is separate 'hateful' from merely 'offensive': 42 examples just isn't enough.">
+  <h2>Does real Odia fix it? Mostly, yes.</h2>
+  <div class="versus">
+    <div class="f" data-f="1"><div class="big grn"><span data-count="23" data-int>0</span><span class="muted" style="font-size:.4em"> / 30</span></div>
+      <p>of the same mistakes fixed by a model trained on real Odia (our 3-label run with extra weight on rare classes)</p></div>
+    <ul class="list f" data-f="2">
+      <li>Fixed all 6 “mentions a place or community” false alarms</li>
+      <li>Fixed all 5 “Odia in English letters” false alarms</li>
+      <li>Caught 3 of the 5 real hate comments the first model missed</li>
+      <li class="red">Still mixes up hateful and offensive. 42 examples isn't enough.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 LIMITS -->
+<section class="slide" id="limits" data-steps="0"
+ data-notes="Be honest here; the grading rewards it. One annotator, so we can't measure how much people would disagree. Ten hateful comments means one prediction moves the score a lot. Each result is one training run, not an average. And our English translations of the comments should be checked by a native speaker.">
+  <h2>What we can't claim yet</h2>
+  <ul class="list">
+    <li><b>One person labelled the test set.</b> We can't measure how much two people would disagree, and some labels look arguable.</li>
+    <li><b>Only 10 hateful comments.</b> One prediction moves the hate score by 10 points.</li>
+    <li><b>One training run per result.</b> The final report needs the average over several runs.</li>
+    <li><b>Three things change at once:</b> script (English letters), topic (song comments vs chatbot prompts) and what “hate” means. This data can't separate them.</li>
+  </ul>
+</section>
+
+<!-- 12 END -->
+<section class="slide" id="end" data-steps="1"
+ data-notes="Close on the one line. Then take questions.">
+  <h1>Translated Odia made our model look 90% good. On real Odia, it raised 122 alarms and found 4 fires.</h1>
+  <p class="f muted" data-f="1" style="margin-top:4vh;font-size:clamp(1.2rem,2vw,1.8rem)">Real Odia data fixes the shortcuts. 42 hateful examples isn't enough to finish the job. Thank you.</p>
+</section>
+
+</div>
+<div class="bar" id="bar"></div>
+<div class="hint">← → to move · N for notes · F for fullscreen</div>
+<div class="notes" id="notes"></div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0, step=0;
+
+/* ---- seeded random, so the dots land in the same place every time ---- */
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=1034, idx=[...Array(N).keys()].sort(()=>rnd()-.5);
+// exact counts from the Step 2 results on the native test set
+const HATE=new Set(idx.slice(0,10));                 // 10 hateful
+const CAUGHT=new Set(idx.slice(0,4));                // 4 of them flagged
+const FALSE=new Set(idx.slice(10,128));              // 118 harmless/offensive flagged (122 - 4)
+const ROM=new Set([...Array(N).keys()].sort(()=>rnd()-.5).slice(0,891)); // 891 typed in English letters
+const grids={};
+document.querySelectorAll('[data-grid]').forEach(g=>{
+  const f=document.createDocumentFragment(), ds=[];
+  for(let i=0;i<N;i++){const d=document.createElement('i');d.className='dot';d.style.transitionDelay=(i%47*8+Math.floor(i/47)*12)+'ms';f.appendChild(d);ds.push(d)}
+  g.appendChild(f); grids[g.dataset.grid]={el:g,ds};
+});
+function paint(name,fn){const g=grids[name];g.el.classList.add('in');g.ds.forEach((d,i)=>{d.className='dot';fn(d,i)})}
+
+/* ---- count-up numbers ---- */
+function count(el){
+  const to=+el.dataset.count, dec=el.hasAttribute('data-int')?0:2, t0=performance.now(), dur=1400;
+  const tick=t=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+
+/* ---- per-slide behaviour ---- */
+const hooks={
+  hero(s){
+    const st=slides[0].querySelector('.stamp');
+    if(s>=1&&!st.classList.contains('on')){st.classList.add('on');setTimeout(()=>{const c=slides[0].querySelector('.comment');c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400)},380)}
+    if(s<1)st.classList.remove('on');
+  },
+  data(s){slides[cur].querySelectorAll('.frow').forEach((r,i)=>r.querySelector('.ffill').style.width=(s>=i+2?r.querySelector('.ffill').dataset.w:0)+'%')},
+  real(s){paint('real',(d,i)=>{if(s===1&&ROM.has(i))d.classList.add('rom');if(s>=2&&HATE.has(i))d.classList.add('hate')})},
+  score(s){slides[cur].querySelectorAll('.srow').forEach((r,i)=>{const on=s>=i+1,f=r.querySelector('.sfill'),v=r.querySelector('.sval');
+    f.style.width=on?f.dataset.w+'%':0; if(on&&!v.dataset.done){v.dataset.done=1;count(v)} if(!on){v.dataset.done='';v.textContent='0'}})},
+  s2(s){
+    const al=slides[cur].querySelector('.alarm'); al.classList.toggle('ring',s===1);
+    paint('s2',(d,i)=>{if(HATE.has(i))d.classList.add('ring');
+      if(s===1&&(CAUGHT.has(i)||FALSE.has(i))){d.classList.add('flag');d.style.transitionDelay=Math.floor(rnd()*1400)+'ms'}
+      if(s>=2){if(CAUGHT.has(i))d.classList.add('ok');else if(HATE.has(i))d.classList.add('ring');else d.classList.add('fade')}});
+    const c=slides[cur].querySelector('[data-count]'); if(s>=1&&!c.dataset.done){c.dataset.done=1;count(c)} if(s<1){c.dataset.done='';c.textContent='0'}
+  },
+  s3(s){paint('s3',(d,i)=>{if(HATE.has(i))d.classList.add('hate')})},
+  game(s){slides[cur].querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('flip',i<s))},
+  pats(s){slides[cur].querySelectorAll('.pfill').forEach((f,i)=>setTimeout(()=>f.style.width=(f.dataset.w/6*100)+'%',i*120))},
+  fix(s){const c=slides[cur].querySelector('[data-count]'); if(s>=1&&!c.dataset.done){c.dataset.done=1;count(c)} if(s<1){c.dataset.done='';c.textContent='0'}}
+};
+
+function render(){
+  slides.forEach((sl,i)=>sl.classList.toggle('active',i===cur));
+  const sl=slides[cur];
+  sl.querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('on',step>=+e.dataset.f));
+  hooks[sl.id]?.(step);
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('notes').innerHTML=sl.dataset.notes||'';
+  history.replaceState(null,'','#'+(cur+1)+'.'+step);
+}
+function next(){const max=+slides[cur].dataset.steps||0; if(step<max)step++; else if(cur<slides.length-1){cur++;step=0} render()}
+function prev(){if(step>0)step--; else if(cur>0){cur--;step=+slides[cur].dataset.steps||0} render()}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key==='Home'){cur=0;step=0;render()}
+});
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',e=>{e.stopPropagation();step=Math.max(step,i+1);render()}));
+document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('.card'))return; e.clientX>innerWidth/3?next():prev()});
+
+/* floating background comments on the opening slide (all harmless ones from the test set) */
+const floats=['Very nice song❤','Bahut sundar voice didi 😊','ଜୟ ଜଗନ୍ନାଥ 🙏','So beautiful','Odia cultures is great culture','I love this song ❤️','Bahut bhal legala ❤❤','ଆପଣଙ୍ଗ GK ଭଲ','Thank you sir 🙏','Kalahandi ru kie kie dekhuchha 🎉','We odia call it as Raja','Tq didi ❤🎉','Mast laguchi bhai','ଓଡ଼ିଆ ଭାଷା ଭାରି ବଢ଼ିଆ'];
+const fl=document.querySelector('.floaters');
+floats.forEach((t,i)=>{const s=document.createElement('span');s.textContent=t;s.style.left=(rnd()*90)+'vw';
+  s.style.animationDuration=(18+rnd()*14)+'s';s.style.animationDelay=(-rnd()*30)+'s';s.style.fontSize=(0.9+rnd()*0.8)+'rem';fl.appendChild(s)});
+
+const [hs,hst]=location.hash.slice(1).split('.').map(Number); if(hs>0&&hs<=slides.length){cur=hs-1;step=Math.min(hst||0,+slides[cur].dataset.steps||0)}
+render();
+</script>
+</body>
+</html>
