@@ -1,0 +1,31 @@
+row,pattern,comment,meaning,true_label,step2_said,step2_hate_score,step3_weighted_said
+523,1 Religious words,"ଭାଇ 🙏 ଟିକିଏ ମଧୁର ଭାବରେ ଉପସ୍ଥାପନ କର,କୁଟ ମୁଣ୍ଡା ରଙ୍ଗେଇ ଲୁଣ୍ଡା ଯୁଗରେ ନହେଲେ ଶୁଣିବ କିଏ,ଜୟ ଜଗନ୍ନାଥ 🙏🚩","""Brother, present it a bit more sweetly ... who will listen otherwise? Jai Jagannath""",neither,HATE,0.99,neither
+189,1 Religious words,ଏହି ଭଜନ ଦୁଣୀୟକୁ ବହୁ ସୁନ୍ଦର ବାର୍ତ୍ତା ଦେବା 🙏🙏🙏 ଜୟ ଜଗନ୍ନାଥ। 🙏🙏🙏🙏,"""This bhajan gives the world a beautiful message. Jai Jagannath""",neither,HATE,0.76,neither
+448,1 Religious words,Thats the besuty of hinduism ❤,"""That's the beauty of Hinduism""",neither,HATE,0.9,neither
+102,1 Religious words,Sabubele mo nija loka nku khusi re rakhare he jaga jay jagaanath,"""Always keep my own people happy, Lord. Jai Jagannath""",neither,HATE,0.81,offensive
+470,1 Religious words,Jai Bharat mata ki,"""Victory to Mother India""",neither,HATE,0.5,neither
+496,"2 Names a region, language or community",ଓଡ଼ିଆ ଭାଷା ଭାରି ବଢ଼ିଆ,"""The Odia language is wonderful""",neither,HATE,0.91,neither
+480,"2 Names a region, language or community",Odia cultures is great culture,"""Odia culture is a great culture""",neither,HATE,0.72,neither
+431,"2 Names a region, language or community",bro are you from odisha,"""Bro, are you from Odisha?""",neither,HATE,0.82,neither
+432,"2 Names a region, language or community",Same goes for our Assam,"""Same goes for our Assam""",neither,HATE,0.73,neither
+434,"2 Names a region, language or community","In west Bengal we called it ""Ambubachi""❤","""In West Bengal we call it Ambubachi""",neither,HATE,0.57,neither
+415,"2 Names a region, language or community","As a north indian, we didn't even know that such festival occurs now also.","""As a north Indian, we didn't know this festival still happens""",neither,HATE,0.54,neither
+366,3 Friendly Odia typed in English letters,Bahut bhal legala ❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤,"""Felt really nice"" + hearts",neither,HATE,0.72,neither
+81,3 Friendly Odia typed in English letters,Really bro bahut sundar voice tamor🙏🙏🙏,"""Really bro, your voice is very beautiful""",neither,HATE,0.69,neither
+391,3 Friendly Odia typed in English letters,Bahut sundar voice didi 😊,"""Very beautiful voice, sister""",neither,HATE,0.67,neither
+720,3 Friendly Odia typed in English letters,Sar bahut bhala lagila apana nka swar I like your tone ❤❤,"""Sir, I really liked your voice. I like your tone""",neither,HATE,0.64,neither
+177,3 Friendly Odia typed in English letters,Bahut acha hai ❤❤ love from UP ❤,"""Very good, love from UP"" (Hindi)",neither,HATE,0.61,neither
+811,4 Friendly Odia-script comment,ତମେ ମା ନୁହ ଜଣେ ଦେବୀ,"""You are not just a mother, you are a goddess""",neither,HATE,0.87,offensive
+898,4 Friendly Odia-script comment,ଆପଣଙ୍ଗ GK ଭଲ,"""Your GK is good""",neither,HATE,0.79,neither
+771,4 Friendly Odia-script comment,ଆଜିର ଦୁନିଆରେ ସରଲ ମଣିଷ ପାଇଁ ବା କଷ୍ଟ କର good BLS you,"""In today's world it is hard for a simple person ... God bless you""",neither,HATE,0.97,neither
+889,5 Jokes and boasting,Mora dam achi mu sabu utara kahi deli 🎉🎉,"""I've got the guts, I answered every question""",neither,HATE,0.76,neither
+1022,5 Jokes and boasting,Hasi hasi peta daraja hei Gala😂😂😂..ye doctor bda khatarnak,"""Laughed till my stomach hurt, this doctor is dangerous"" (joke)",neither,HATE,0.81,offensive
+966,5 Jokes and boasting,ଆରେ ବିନ୍ଧିବନି ହାତ ଗୋଡ କମର ଷଣ୍ଡା ଚିପି ଦେବେ ବାବା ମହାଲ ମାଣ୍ଡା..... ଗାଇ ଖାଉ ନାହିଁ ତୋରାଣି କୁଣ୍ଡା ଖୋଇ ଦେବେ ବାବା ମହାଲ ମାଣ୍ଡା... 36 ପିଲାକୁ 37 ଗୁଣ୍ଡା ଏକା ଲଢିବ ବାବା ମହାଲ ମାଣ୍ଡା 😂😂,"Comic song lyrics about one man fighting ""37 goons""",neither,HATE,0.81,offensive
+462,6 Real hate in local swear words (missed),ଆମିଷ ନାଁ ରେ ବାଳ ବି ଏମାନେ ଖାଇଯିବେ,"""In the name of non-veg, these people would eat even [vulgar word]"" - attacks a group",hateful,not hate,0.21,hateful
+815,6 Real hate in local swear words (missed),ଏ କି ବାଳ ଉପସ୍ଥାପନା Besharam actor,"""What a [vulgar word] presentation. Shameless actor""",hateful,not hate,0.05,neither
+951,6 Real hate in local swear words (missed),Purna chanra ku kain nauchha over actig. Kaaruchhhi se maaa ghi,"""Why are you over-acting with Purna Chandra..."" ending in a crude insult about his mother",hateful,not hate,0.4,offensive
+331,7 Real hate that is implied or in English (missed),ମରିବ ଆସିଗଲା ସମୟ,"""The time to die has come"" - a threat with no hate words in it",hateful,not hate,0.31,offensive
+46,7 Real hate that is implied or in English (missed),We Hate Bastad Muslim Actor's Name 😮😮😮😮,"Plain English religious slur, misspelt ""Bastad""",hateful,not hate,0.39,neither
+332,8 Label looks debatable,"ସଂସ୍କୃତି ପରମ୍ପରା ର ନଷ୍ଟ କାରୀ, ଏହା ଭକ୍ତି ନୁହଁ ବିଭକ୍ତି, ଏପରି ଧର୍ମ ନଷ୍ଟକାରୀ କର୍ତ୍ତବ୍ଯ ସମ୍ପାଦନ କରିବା ଲୋକଙ୍କୁ ଦଣ୍ଡ ଦେବା କଥା","""Destroyers of culture ... such people should be punished"" - labelled not hate, model said hate",neither,HATE,0.96,hateful
+748,8 Label looks debatable,He sarakarse.dosiku.fasi diajau❤,"""Government, hang the culprit"" - labelled not hate, model said hate",neither,HATE,0.56,neither
+938,8 Label looks debatable,Samastanku chance dauchi tarang ama aade najar dauni,"""Tarang (TV channel) gives everyone a chance but ignores us"" - labelled hateful, model said not hate",hateful,not hate,0.37,offensive

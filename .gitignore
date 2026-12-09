@@ -1,2 +1,6 @@
 # native-odia fine-tuned weights (large, reproducible)
 native_odia/models/
+
+# course material from the professor / TA (not our work; feedback decks name other groups)
+*.pptx
+*.docx
