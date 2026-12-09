@@ -332,7 +332,7 @@ p,li{font-size:clamp(1.05rem,1.6vw,1.6rem);line-height:1.45;max-width:60ch}
 
 </div>
 <div class="bar" id="bar"></div>
-<div class="hint">← → to move · N for notes · F for fullscreen</div>
+<div class="hint">← → to move · N for notes · F for fullscreen · M to mute</div>
 <div class="notes" id="notes"></div>
 
 <script>
@@ -362,12 +362,41 @@ function count(el){
   requestAnimationFrame(tick);
 }
 
+/* ---- sound: synthesised in the browser so the deck stays a single file. Kept quiet on purpose. ---- */
+let actx=null, master=null, muted=false, dir=0;
+function audio(){
+  // browsers only allow audio after a user gesture; every call comes from a key press or click
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=0.35;master.connect(actx.destination)}
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+}
+function noise(dur){const a=audio(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+const sfx={
+  whoosh(){ if(muted)return; const a=audio(),t=a.currentTime,n=noise(.25),f=a.createBiquadFilter(),g=a.createGain();
+    f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(1800,t+.2);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+    n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+.25)},
+  thud(){ if(muted)return; const a=audio(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);
+    g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);
+    o.connect(g).connect(master);o.start(t);o.stop(t+.36)},
+  wah(){ if(muted)return; const a=audio(),t0=a.currentTime+.05,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
+    // the classic sad trombone: three short falling notes, then a long wobbling one
+    o.type='sawtooth';f.type='lowpass';f.frequency.value=900;f.Q.value=4;
+    [196,185,175].forEach((hz,i)=>{const t=t0+i*.3;o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.04);g.gain.linearRampToValueAtTime(.05,t+.26)});
+    const tl=t0+.9;o.frequency.setValueAtTime(165,tl);o.frequency.linearRampToValueAtTime(150,tl+1);
+    const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=6;lg.gain.value=4;lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0,tl);g.gain.linearRampToValueAtTime(.16,tl+.05);g.gain.linearRampToValueAtTime(0,tl+1.1);
+    o.connect(f).connect(g).connect(master);o.start(t0);lfo.start(tl);o.stop(tl+1.15);lfo.stop(tl+1.15)}
+};
+
 /* ---- per-slide behaviour ---- */
 const hooks={
   hero(s){
     const st=slides[0].querySelector('.stamp');
-    if(s>=1&&!st.classList.contains('on')){st.classList.add('on');setTimeout(()=>{const c=slides[0].querySelector('.comment');c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400)},380)}
-    if(s<1)st.classList.remove('on');
+    // track the landing separately: render() already toggles .on from data-f before this hook runs
+    if(s>=1&&!st.dataset.landed){st.dataset.landed=1;if(dir>0)setTimeout(sfx.thud,380);setTimeout(()=>{const c=slides[0].querySelector('.comment');c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400)},380)}
+    if(s<1)delete st.dataset.landed;
   },
   data(s){slides[cur].querySelectorAll('.frow').forEach((r,i)=>r.querySelector('.ffill').style.width=(s>=i+2?r.querySelector('.ffill').dataset.w:0)+'%')},
   real(s){paint('real',(d,i)=>{if(s===1&&ROM.has(i))d.classList.add('rom');if(s>=2&&HATE.has(i))d.classList.add('hate')})},
@@ -381,7 +410,7 @@ const hooks={
     const c=slides[cur].querySelector('[data-count]'); if(s>=1&&!c.dataset.done){c.dataset.done=1;count(c)} if(s<1){c.dataset.done='';c.textContent='0'}
   },
   s3(s){paint('s3',(d,i)=>{if(HATE.has(i))d.classList.add('hate')})},
-  game(s){slides[cur].querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('flip',i<s))},
+  game(s){slides[cur].querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('flip',i<s)); if(dir>0&&s>0)setTimeout(sfx.wah,500)},
   pats(s){slides[cur].querySelectorAll('.pfill').forEach((f,i)=>setTimeout(()=>f.style.width=(f.dataset.w/6*100)+'%',i*120))},
   fix(s){const c=slides[cur].querySelector('[data-count]'); if(s>=1&&!c.dataset.done){c.dataset.done=1;count(c)} if(s<1){c.dataset.done='';c.textContent='0'}}
 };
@@ -395,18 +424,22 @@ function render(){
   document.getElementById('notes').innerHTML=sl.dataset.notes||'';
   history.replaceState(null,'','#'+(cur+1)+'.'+step);
 }
-function next(){const max=+slides[cur].dataset.steps||0; if(step<max)step++; else if(cur<slides.length-1){cur++;step=0} render()}
-function prev(){if(step>0)step--; else if(cur>0){cur--;step=+slides[cur].dataset.steps||0} render()}
+function next(){const max=+slides[cur].dataset.steps||0, at=cur+'.'+step; if(step<max)step++; else if(cur<slides.length-1){cur++;step=0}
+  if(at===cur+'.'+step)return; dir=1; const id=slides[cur].id; if(!((id==='game'&&step>0)||(id==='hero'&&step===1)))sfx.whoosh(); render(); dir=0}
+function prev(){if(step>0)step--; else if(cur>0){cur--;step=+slides[cur].dataset.steps||0} dir=-1; render(); dir=0}
 
 document.addEventListener('keydown',e=>{
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
   else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
+  else if(e.key==='m'||e.key==='M'){muted=!muted;document.querySelector('.hint').textContent=HINT+(muted?' · sound off':'')}
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
   else if(e.key==='Home'){cur=0;step=0;render()}
 });
-document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',e=>{e.stopPropagation();step=Math.max(step,i+1);render()}));
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',e=>{e.stopPropagation();if(step>=i+1)return;step=i+1;dir=1;render();dir=0}));
 document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('.card'))return; e.clientX>innerWidth/3?next():prev()});
+
+const HINT=document.querySelector('.hint').textContent;
 
 /* floating background comments on the opening slide (all harmless ones from the test set) */
 const floats=['Very nice song❤','Bahut sundar voice didi 😊','ଜୟ ଜଗନ୍ନାଥ 🙏','So beautiful','Odia cultures is great culture','I love this song ❤️','Bahut bhal legala ❤❤','ଆପଣଙ୍ଗ GK ଭଲ','Thank you sir 🙏','Kalahandi ru kie kie dekhuchha 🎉','We odia call it as Raja','Tq didi ❤🎉','Mast laguchi bhai','ଓଡ଼ିଆ ଭାଷା ଭାରି ବଢ଼ିଆ'];
